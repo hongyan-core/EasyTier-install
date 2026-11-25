@@ -55,7 +55,7 @@ journalctl -u easytier@client -n 50 --no-pager
 
 ## 二进制来源
 
-`install.sh` 通过 GitHub API 获取官方最新 Release，下载 `easytier-linux-<架构>-<版本>.zip`。如需固定版本（例如中继与客户端版本一致），使用：
+`install.sh` 通过 GitHub API 获取 release：不传 `--version` 时默认使用官方 `main` 分支的 nightly 构建（当前资产如 `easytier-linux-x86_64-v2.7.1.zip`）；如需固定稳定版本（例如中继与客户端版本一致），使用：
 
 ```bash
 sudo bash /tmp/easytier-install.sh install --version v2.6.4

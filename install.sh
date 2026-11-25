@@ -44,7 +44,7 @@ HELP() {
   echo
   echo "选项（不提供时全部交互式输入，没有默认值）:"
   echo "  --mode relay|client|hybrid   安装模式"
-  echo "  --version TAG                指定 release 标签（默认取最新）"
+  echo "  --version TAG                指定 release 标签（默认使用官方 main 分支的 nightly 构建）"
   echo "  --network-name NAME          网络名"
   echo "  --network-secret SECRET      网络密钥"
   echo "  --relay-host HOST            要连接的中继域名/IP（客户端/混合）"
@@ -216,8 +216,9 @@ ask_required() {
 }
 
 # 从 GitHub 官方 API 获取 release tag 与资产地址
+# 不指定 --version 时取 API 第一个 release（官方 main 分支的 nightly 构建）
 FETCH_RELEASE() {
-  local response tags asset
+  local response tags
   if [ -n "$VERSION" ]; then
     response=$(curl -fsSL "${CURL_AUTH[@]}" "${API_BASE}/releases/tags/${VERSION}") \
       || die "无法从 GitHub 官方仓库获取版本 ${VERSION}，请确认 tag 存在"
@@ -236,7 +237,11 @@ FETCH_RELEASE() {
     | sed -E 's/.*"([^"]+)"$/\1/' \
     | grep -E "easytier-linux-${ARCH}-.*\.zip$" | head -n 1)
   if [ -z "$ASSET_URL" ]; then
-    ASSET_URL="${REPO_BASE}/releases/download/${TAG}/easytier-linux-${ARCH}-${TAG}.zip"
+    if [[ "$TAG" == v* ]]; then
+      ASSET_URL="${REPO_BASE}/releases/download/${TAG}/easytier-linux-${ARCH}-${TAG}.zip"
+    else
+      die "无法从 ${API_BASE}/releases 找到 easytier-linux-${ARCH}-*.zip 资产"
+    fi
   fi
 
   echo -e "${GREEN_COLOR}版本: ${TAG}${RES}"
@@ -244,7 +249,7 @@ FETCH_RELEASE() {
 
   TMP_DIR=$(mktemp -d /tmp/easytier-install-XXXXXX)
   curl -fL "${CURL_AUTH[@]}" "$ASSET_URL" -o "$TMP_DIR/release.zip" $CURL_BAR \
-    || die "下载失败，请检查 ${REPO_BASE}/releases 是否存在 easytier-linux-${ARCH}-${TAG}.zip"
+    || die "下载失败，请检查 ${REPO_BASE}/releases 中 ${TAG} 对应的 easytier-linux-${ARCH}-*.zip 资产"
   unzip -q -o "$TMP_DIR/release.zip" -d "$TMP_DIR" || die "解压失败: $ASSET_URL"
 
   SRC_DIR="$TMP_DIR"

@@ -138,6 +138,72 @@ proto = "tcp"
 
 然后 `systemctl restart easytier@forward`，并在 `ufw` 和云安全组放行 `8080/tcp`。`dst_addr` 必须是虚拟网 IPv4:端口，不能写公网 IP 或域名。
 
+## 访问控制（ACL）
+
+EasyTier 内置 ACL，可限制虚拟网内其他节点访问本机端口。配置写在**本机**配置文件 `/opt/easytier/config/<模式>.conf` 里，本地生效，不是全网统一下发。需要 EasyTier 2.4.0+（按 IP）或 2.4.3+（按身份组）。
+
+常用字段：
+
+| 字段 | 含义 |
+| --- | --- |
+| `chain_type = 1` | 入站链（别人访问本机）；`2` 出站；`3` 转发链 |
+| `default_action = 1` | 没有规则命中时的默认动作：`1` 放行，`2` 拒绝 |
+| `action` | 规则命中后的动作：`0` 无操作，`1` 放行，`2` 拒绝 |
+| `priority` | 优先级 0-65535，数字越大越先匹配；第一条命中的规则生效，后续规则不再检查 |
+| `protocol` | `1` TCP，`2` UDP，`3` ICMP，`5` 所有协议 |
+| `ports` | 目标端口列表，如 `["22"]`；`[]` 表示所有端口 |
+| `source_ips` | 来源虚拟 IP（CIDR），如 `["10.0.0.2/32"]`；`[]` 表示所有来源 |
+| `source_groups` | 来源身份组，需配合 `group.declares`，所有节点的声明必须一致 |
+
+**例：拒绝所有虚拟网节点访问本机 TCP 22，其他端口不受影响**（`default_action = 1` 表示其余入站默认放行）。追加到对应模式的 `.conf` 末尾：
+
+```toml
+[[acl.acl_v1.chains]]
+name = "deny_ssh_from_virtual_net"
+chain_type = 1
+enabled = true
+default_action = 1
+
+[[acl.acl_v1.chains.rules]]
+name = "deny_ssh"
+priority = 1000
+action = 2
+source_ips = []
+protocol = 1
+ports = ["22"]
+enabled = true
+```
+
+**如果你自己正是通过 EasyTier SSH 登录这台机器**，必须先放行自己的管理机 IP 再拒绝其他人，否则会把自己锁在外面。例外规则的 `priority` 必须比拒绝规则大：
+
+```toml
+[[acl.acl_v1.chains.rules]]
+name = "allow_my_ssh"
+priority = 1001
+action = 1
+source_ips = ["<管理机虚拟IP>/32"]
+protocol = 1
+ports = ["22"]
+enabled = true
+```
+
+改完重启服务并验证：
+
+```bash
+systemctl restart easytier@<实例名>
+easytier-cli acl stats
+```
+
+`oneway` 模式的 RPC 在 `127.0.0.1:15888`，查看 ACL 统计需要：
+
+```bash
+easytier-cli --rpc-portal 127.0.0.1:15888 acl stats
+```
+
+**注意**：`forward` / `oneway` 是 `no_tun`，虚拟网流量走 EasyTier 用户态协议栈，系统防火墙（ufw/iptables）通常拦不到，这类节点要用 ACL 限制；`client` / `hybrid` 建了 TUN，也可配合系统防火墙。
+
+官方完整文档：<https://easytier.cn/guide/config/acl.html>
+
 ## 下载源与离线安装
 
 安装时选择下载源（交互选择，或用 `--source` 指定）：

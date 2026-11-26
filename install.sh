@@ -298,7 +298,7 @@ COLLECT_INPUT() {
   esac
 
   echo -e "\r\n${GREEN_COLOR}第 2 步：填写组网信息（同一网络的所有机器要写一致）${RES}"
-  NETWORK_NAME=${NETWORK_NAME:-$(ask_required "网络名称（例如 hongyan-network）")}
+  NETWORK_NAME=${NETWORK_NAME:-$(ask_required "网络名称（同一网络的所有机器必须写成一样）")}
   validate_value "$NETWORK_NAME" "网络名称"
 
   if [ "$MODE" = "relay" ]; then
@@ -308,12 +308,12 @@ COLLECT_INPUT() {
     IPV4=""
     DHCP_MODE=""
     CONFIG_NAME="default"
-    RELAY_PORT=${RELAY_PORT:-$(ask_required "监听端口（其他机器连你时用的端口，例如 41410；TCP 和 UDP 都要放行）")}
+    RELAY_PORT=${RELAY_PORT:-$(ask_required "监听端口（其他机器连你时用的端口；TCP 和 UDP 都要放行）")}
   else
     # 客户端/混合/端口转发/单向客户端都要加入虚拟网络，需要密钥和中继地址
     NETWORK_SECRET=${NETWORK_SECRET:-$(ask_required "网络密钥（同一网络必须一致；可用命令 openssl rand -base64 16 生成）")}
-    RELAY_HOST=${RELAY_HOST:-$(ask_required "中继地址（填中继服务器的域名或公网 IP，例如 net.rao.jx.cn；不要填本机地址）")}
-    RELAY_PORT=${RELAY_PORT:-$(ask_required "中继端口（和中继服务器上的端口保持一致，例如 41410）")}
+    RELAY_HOST=${RELAY_HOST:-$(ask_required "中继地址（填中继服务器的域名或公网 IP，不要填本机地址）")}
+    RELAY_PORT=${RELAY_PORT:-$(ask_required "中继端口（填中继服务器上设置的端口）")}
     validate_value "$NETWORK_SECRET" "网络密钥"
     validate_value "$RELAY_HOST" "中继地址"
 
@@ -331,7 +331,7 @@ COLLECT_INPUT() {
         read -r -p "请输入 1 或 2: " ip_choice
         case "$ip_choice" in
           1 | dhcp) DHCP_MODE="true"; IPV4=""; break ;;
-          2 | static) DHCP_MODE="false"; IPV4=$(ask_required "静态虚拟 IP（例如 192.168.199.5，确保没被其他机器占用）"); break ;;
+          2 | static) DHCP_MODE="false"; IPV4=$(ask_required "静态虚拟 IP（填一个未被占用的地址）"); break ;;
           *) echo "请只输入 1 或 2" ;;
         esac
       done
@@ -340,7 +340,7 @@ COLLECT_INPUT() {
     if [ -n "$IPV4" ]; then
       DHCP_MODE="false"
       if ! [[ "$IPV4" =~ ^([0-9]{1,3}\.){3}[0-9]{1,3}$ ]]; then
-        die "虚拟 IP 格式不对，应该像 192.168.199.5 这样写四段数字（你填的是: $IPV4）"
+        die "虚拟 IP 要写成四段数字（你填的是: $IPV4）"
       fi
       IFS='.' read -r o1 o2 o3 o4 <<< "$IPV4"
       for o in "$o1" "$o2" "$o3" "$o4"; do
@@ -359,7 +359,7 @@ COLLECT_INPUT() {
   fi
 
   case "$RELAY_PORT" in
-    '' | *[!0-9]*) die "端口要填数字，比如 41410（你填的是: $RELAY_PORT）" ;;
+    '' | *[!0-9]*) die "端口要填数字（你填的是: $RELAY_PORT）" ;;
   esac
   if [ "$RELAY_PORT" -lt 1 ] || [ "$RELAY_PORT" -gt 65535 ]; then
     die "端口要在 1 到 65535 之间（你填的是: $RELAY_PORT）"

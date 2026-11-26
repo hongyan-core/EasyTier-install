@@ -404,7 +404,7 @@ uri = "tcp://${RELAY_HOST}:${RELAY_PORT}"
 uri = "udp://${RELAY_HOST}:${RELAY_PORT}"
 
 [flags]
-disable_p2p = true
+disable_p2p = false
 dev_name = "$DEV_NAME"
 EOF
       ;;
@@ -435,7 +435,7 @@ uri = "udp://${RELAY_HOST}:${RELAY_PORT}"
 [flags]
 no_tun = false
 relay_network_whitelist = "$NETWORK_NAME"
-disable_p2p = true
+disable_p2p = false
 dev_name = "$DEV_NAME"
 EOF
       ;;
@@ -620,7 +620,7 @@ SUCCESS() {
   if [ "$MODE" != "relay" ]; then
     echo "  ip a show ${DEV_NAME}"
     echo "  ping <对端虚拟IP>"
-    echo -e "${YELLOW_COLOR}验证通过后可删除配置里的 disable_p2p = true 以允许直连${RES}"
+    echo -e "${YELLOW_COLOR}P2P 已默认开启；如打洞失败会自动回退到中继${RES}"
   fi
   echo
 }

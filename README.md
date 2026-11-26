@@ -14,7 +14,7 @@
 | `install.sh` | Linux 安装 / 更新 / 卸载，支持三种模式 |
 | `LICENSE` | 许可证，见文件原文 |
 
-## 四种安装模式 + 一键卸载
+## 四种安装模式
 
 | 模式 | 说明 | 建 TUN | 监听端口 | 配置 / 服务 |
 | --- | --- | --- | --- | --- |
@@ -23,7 +23,7 @@
 | `hybrid` 混合 | 建 TUN 加入网络，同时监听端口给其他节点中继 | 是 | 是 | `hybrid.conf` / `easytier@hybrid` |
 | `forward` 中继+端口转发 | no_tun 加入虚拟网络，低端口监听并转发到虚拟 IP | 否 | 是 | `forward.conf` / `easytier@forward` |
 
-安装菜单第 5 项是「一键卸载」：停止所有 `easytier@*` 实例，清理服务文件、软链、udev 规则和安装目录。卸载时会询问是否同时删除 `easytier` 系统用户，默认保留；非交互环境可用 `--remove-user` 删除、`--keep-user` 保留。等价于 `./install.sh uninstall` 或 `./install.sh install --mode uninstall`。
+一键卸载使用独立命令 `./install.sh uninstall`，**不经过安装流程、不询问网络名等安装参数**：停止所有 `easytier@*` 实例，清理服务文件、软链、udev 规则和安装目录。卸载时会询问是否同时删除 `easytier` 系统用户，默认保留；非交互环境可用 `--remove-user` 删除、`--keep-user` 保留。
 
 脚本安装时按模式最小化询问，**业务参数没有预设默认值**：
 

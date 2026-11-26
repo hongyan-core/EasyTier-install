@@ -32,9 +32,9 @@ HELP() {
   echo "用法: ./install.sh [命令] [选项] [安装路径]"
   echo
   echo "命令:"
-  echo "  install    安装 EasyTier（引导选择: 中继 / 客户端 / 混合 / 端口转发 / 一键卸载）"
+  echo "  install    安装 EasyTier（引导选择: 中继 / 客户端 / 混合 / 端口转发）"
   echo "  update     从 GitHub 官方 Releases 更新"
-  echo "  uninstall  一键卸载（等价于安装菜单选 5 或 install --mode uninstall）"
+  echo "  uninstall  一键卸载（独立命令，不经过安装流程）"
   echo "  help       显示帮助"
   echo
   echo "安装模式:"
@@ -44,7 +44,7 @@ HELP() {
   echo "  forward 中继+端口转发: no_tun 加入网络，安装后打印端口转发配置模板，只需 NET_BIND_SERVICE"
   echo
   echo "选项（不提供时全部交互式输入，没有默认值）:"
-  echo "  --mode relay|client|hybrid|forward|uninstall   安装模式 / 一键卸载"
+  echo "  --mode relay|client|hybrid|forward   安装模式"
   echo "  --version TAG                指定 release 标签（默认使用官方 main 分支的 nightly 构建）"
   echo "  --network-name NAME          网络名"
   echo "  --network-secret SECRET      网络密钥（客户端/混合/端口转发）"
@@ -266,7 +266,7 @@ CHECK() {
 
 COLLECT_INPUT() {
   if [ "$MODE" = "uninstall" ]; then
-    return
+    die "卸载请使用独立命令: ./install.sh uninstall（不经过安装流程）"
   fi
 
   if [ -z "$MODE" ]; then
@@ -276,22 +276,20 @@ COLLECT_INPUT() {
     echo "  2) client  客户端: 建 TUN 加入网络，连接中继"
     echo "  3) hybrid  混合: 建 TUN 加入网络，同时监听端口为其他节点中继"
     echo "  4) forward 中继+端口转发: 低端口监听并转发到虚拟 IP"
-    echo "  5) uninstall 一键卸载: 停止服务并清理安装目录"
     while true; do
-      read -r -p "输入 1 / 2 / 3 / 4 / 5: " choice
+      read -r -p "输入 1 / 2 / 3 / 4: " choice
       case "$choice" in
         1 | relay) MODE="relay"; break ;;
         2 | client) MODE="client"; break ;;
         3 | hybrid) MODE="hybrid"; break ;;
         4 | forward) MODE="forward"; break ;;
-        5 | uninstall) MODE="uninstall"; break ;;
         *) echo "无效输入，请重新选择" ;;
       esac
     done
   fi
   case "$MODE" in
-    relay | client | hybrid | forward | uninstall) ;;
-    *) die "--mode 只能是 relay、client、hybrid、forward 或 uninstall" ;;
+    relay | client | hybrid | forward) ;;
+    *) die "--mode 只能是 relay、client、hybrid 或 forward" ;;
   esac
 
   NETWORK_NAME=${NETWORK_NAME:-$(ask_required "网络名称")}
@@ -637,12 +635,8 @@ START_SERVICE() {
 }
 
 INSTALL() {
-  COLLECT_INPUT
-  if [ "$MODE" = "uninstall" ]; then
-    UNINSTALL
-    exit 0
-  fi
   CHECK
+  COLLECT_INPUT
   FETCH_RELEASE
 
   cp -f "$SRC_DIR/easytier-core" "$SRC_DIR/easytier-cli" "$INSTALL_PATH/"

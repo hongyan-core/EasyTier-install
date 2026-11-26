@@ -106,6 +106,7 @@ HELP() {
   echo "  --local-file FILE            用本地已下载的安装包安装（跳过联网下载）"
   echo "  --output DIR                 download 命令的保存目录（默认当前目录）"
   echo "  --version TAG                指定 release 标签（默认取所选源的最新 release）"
+  echo "  --hostname NAME              设备名称（可选，留空默认用系统设备名）"
   echo "  --network-name NAME          网络名"
   echo "  --network-secret SECRET      网络密钥（客户端/混合/端口转发/单向客户端）"
   echo "  --relay-host HOST            要连接的中继域名/IP（客户端/混合/端口转发/单向客户端）"
@@ -122,6 +123,7 @@ HELP() {
   echo "  ./install.sh install"
   echo "  ./install.sh install --mode relay"
   echo "  ./install.sh install --mode hybrid --version v2.6.4"
+  echo "  ./install.sh install --mode client --hostname my-nas"
   echo "  ./install.sh install --mode forward"
   echo "  ./install.sh install --mode oneway"
   echo "  ./install.sh download --source self"
@@ -152,6 +154,7 @@ IPV4=""
 DHCP_MODE=""
 INSTANCE_NAME=""
 NODE_HOSTNAME=""
+HOSTNAME_INPUT=""
 MACHINE_ID=""
 DEV_NAME="tun0"
 TOKEN=""
@@ -187,6 +190,9 @@ while [ $# -gt 0 ]; do
     --output)
       [ -n "${2:-}" ] || die "--output 需要参数（下载目录）"
       DOWNLOAD_DIR="$2"; shift ;;
+    --hostname)
+      [ $# -ge 2 ] || die "--hostname 需要参数（留空则用系统设备名）"
+      HOSTNAME_INPUT="$2"; shift ;;
     --network-name)
       [ -n "${2:-}" ] || die "--network-name 需要参数"
       NETWORK_NAME="$2"; shift ;;
@@ -497,7 +503,7 @@ COLLECT_INPUT() {
     die "端口要在 1 到 65535 之间（你填的是: $RELAY_PORT）"
   fi
 
-  # 实例名、hostname、machine_id、TUN 设备名均按模式自动生成
+  # 实例名、machine_id、TUN 设备名按模式自动生成，设备名称可自定义
   case "$MODE" in
     relay) INSTANCE_NAME="easytier-relay" ;;
     client) INSTANCE_NAME="easytier-client" ;;
@@ -505,9 +511,25 @@ COLLECT_INPUT() {
     forward) INSTANCE_NAME="easytier-forward" ;;
     oneway) INSTANCE_NAME="easytier-oneway" ;;
   esac
-  NODE_HOSTNAME=$(hostname 2>/dev/null | tr -c 'A-Za-z0-9_-' '-')
-  NODE_HOSTNAME=${NODE_HOSTNAME%-}
-  NODE_HOSTNAME=${NODE_HOSTNAME:-easytier-node}
+  # 设备名称：命令行 --hostname 优先，否则交互询问；直接回车用系统名称
+  local sys_hostname custom
+  sys_hostname=$(hostname 2>/dev/null | tr -c 'A-Za-z0-9_-' '-')
+  sys_hostname=${sys_hostname%-}
+  sys_hostname=${sys_hostname:-easytier-node}
+
+  custom="$HOSTNAME_INPUT"
+  if [ -z "$custom" ] && [ -t 0 ]; then
+    echo
+    echo "设备名称（在虚拟网里显示，同一网络不要重名）"
+    echo "  直接回车就使用本机名称: $sys_hostname"
+    read -r -p "设备名称（可留空）: " custom
+  fi
+  if [ -n "$custom" ]; then
+    validate_value "$custom" "设备名称"
+    NODE_HOSTNAME=$(printf '%s' "$custom" | tr -c 'A-Za-z0-9_-' '-')
+    NODE_HOSTNAME=${NODE_HOSTNAME%-}
+  fi
+  NODE_HOSTNAME=${NODE_HOSTNAME:-$sys_hostname}
   MACHINE_ID="${NODE_HOSTNAME}-${MODE}"
   DEV_NAME="tun0"
 

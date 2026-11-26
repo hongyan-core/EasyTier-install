@@ -32,33 +32,37 @@ HELP() {
   echo "用法: ./install.sh [命令] [选项] [安装路径]"
   echo
   echo "命令:"
-  echo "  install    安装 EasyTier（引导选择: 中继 / 客户端 / 混合）"
+  echo "  install    安装 EasyTier（引导选择: 中继 / 客户端 / 混合 / 端口转发 / 一键卸载）"
   echo "  update     从 GitHub 官方 Releases 更新"
-  echo "  uninstall  卸载 EasyTier"
+  echo "  uninstall  一键卸载（等价于安装菜单选 5 或 install --mode uninstall）"
   echo "  help       显示帮助"
   echo
   echo "安装模式:"
   echo "  relay   中继: 不建 TUN，监听端口为其他节点转发，零特权"
   echo "  client  客户端: 建 TUN 加入网络，连接中继，不监听端口"
   echo "  hybrid  混合: 建 TUN 加入网络，同时监听端口为其他节点中继"
+  echo "  forward 中继+端口转发: no_tun 加入网络，安装后打印端口转发配置模板，只需 NET_BIND_SERVICE"
   echo
   echo "选项（不提供时全部交互式输入，没有默认值）:"
-  echo "  --mode relay|client|hybrid   安装模式"
+  echo "  --mode relay|client|hybrid|forward|uninstall   安装模式 / 一键卸载"
   echo "  --version TAG                指定 release 标签（默认使用官方 main 分支的 nightly 构建）"
   echo "  --network-name NAME          网络名"
-  echo "  --network-secret SECRET      网络密钥"
-  echo "  --relay-host HOST            要连接的中继域名/IP（客户端/混合）"
+  echo "  --network-secret SECRET      网络密钥（客户端/混合/端口转发）"
+  echo "  --relay-host HOST            要连接的中继域名/IP（客户端/混合/端口转发）"
   echo "  --relay-port PORT            中继/监听端口，TCP+UDP 同端口"
   echo "  --ipv4 IP                    使用静态虚拟 IP（客户端/混合）"
   echo "  --dhcp                       使用 DHCP 分配虚拟 IP（客户端/混合）"
   echo "  --token TOKEN                GitHub token（可选，用于 API 限流）"
   echo "  --skip-folder-verify         安装目录非空时也继续"
   echo "  --skip-folder-fix            不自动在安装路径后追加 /easytier"
+  echo "  --remove-user                卸载时删除 easytier 系统用户"
+  echo "  --keep-user                  卸载时保留 easytier 系统用户（默认）"
   echo
   echo "示例:"
   echo "  ./install.sh install"
   echo "  ./install.sh install --mode relay"
   echo "  ./install.sh install --mode hybrid --version v2.6.4"
+  echo "  ./install.sh install --mode forward"
   echo "  ./install.sh update --version v2.6.4"
   echo "  ./install.sh uninstall"
   echo
@@ -89,6 +93,7 @@ DEV_NAME="tun0"
 TOKEN=""
 SKIP_FOLDER_VERIFY=false
 SKIP_FOLDER_FIX=false
+REMOVE_USER=""
 
 # 第一个非选项参数视为安装路径
 if [ $# -gt 0 ] && [[ "$1" != --* ]]; then
@@ -99,7 +104,7 @@ fi
 while [ $# -gt 0 ]; do
   case "$1" in
     --mode)
-      [ -n "${2:-}" ] || die "--mode 需要参数: relay、client 或 hybrid"
+      [ -n "${2:-}" ] || die "--mode 需要参数: relay、client、hybrid 或 forward"
       MODE="$2"; shift ;;
     --version)
       [ -n "${2:-}" ] || die "--version 需要参数"
@@ -125,6 +130,8 @@ while [ $# -gt 0 ]; do
       TOKEN="$2"; shift ;;
     --skip-folder-verify) SKIP_FOLDER_VERIFY=true ;;
     --skip-folder-fix) SKIP_FOLDER_FIX=true ;;
+    --remove-user) REMOVE_USER="true" ;;
+    --keep-user) REMOVE_USER="false" ;;
     *) die "未知选项: $1（用 help 查看用法）" ;;
   esac
   shift
@@ -258,25 +265,33 @@ CHECK() {
 }
 
 COLLECT_INPUT() {
+  if [ "$MODE" = "uninstall" ]; then
+    return
+  fi
+
   if [ -z "$MODE" ]; then
-    [ -t 0 ] || die "非交互环境请用 --mode relay、--mode client 或 --mode hybrid 指定模式"
+    [ -t 0 ] || die "非交互环境请用 --mode relay、client、hybrid 或 forward 指定模式"
     echo -e "\r\n${GREEN_COLOR}请选择安装模式${RES}"
     echo "  1) relay   中继: 不建 TUN，只监听端口转发"
     echo "  2) client  客户端: 建 TUN 加入网络，连接中继"
     echo "  3) hybrid  混合: 建 TUN 加入网络，同时监听端口为其他节点中继"
+    echo "  4) forward 中继+端口转发: 低端口监听并转发到虚拟 IP"
+    echo "  5) uninstall 一键卸载: 停止服务并清理安装目录"
     while true; do
-      read -r -p "输入 1 / 2 / 3: " choice
+      read -r -p "输入 1 / 2 / 3 / 4 / 5: " choice
       case "$choice" in
         1 | relay) MODE="relay"; break ;;
         2 | client) MODE="client"; break ;;
         3 | hybrid) MODE="hybrid"; break ;;
+        4 | forward) MODE="forward"; break ;;
+        5 | uninstall) MODE="uninstall"; break ;;
         *) echo "无效输入，请重新选择" ;;
       esac
     done
   fi
   case "$MODE" in
-    relay | client | hybrid) ;;
-    *) die "--mode 只能是 relay、client 或 hybrid" ;;
+    relay | client | hybrid | forward | uninstall) ;;
+    *) die "--mode 只能是 relay、client、hybrid、forward 或 uninstall" ;;
   esac
 
   NETWORK_NAME=${NETWORK_NAME:-$(ask_required "网络名称")}
@@ -291,46 +306,55 @@ COLLECT_INPUT() {
     CONFIG_NAME="default"
     RELAY_PORT=${RELAY_PORT:-$(ask_required "端口（TCP/UDP 同端口）")}
   else
+    # 客户端/混合/端口转发都要加入虚拟网络，需要密钥和中继地址
     NETWORK_SECRET=${NETWORK_SECRET:-$(ask_required "网络密钥（建议 openssl rand -base64 16 生成）")}
     RELAY_HOST=${RELAY_HOST:-$(ask_required "中继节点地址（域名或公网 IP）")}
     RELAY_PORT=${RELAY_PORT:-$(ask_required "端口（TCP/UDP 同端口）")}
     validate_value "$NETWORK_SECRET" "网络密钥"
     validate_value "$RELAY_HOST" "中继地址"
 
-    if [ -n "$IPV4" ] && [ "$DHCP_MODE" = "true" ]; then
-      die "--ipv4 与 --dhcp 不能同时使用"
-    fi
-
-    if [ -z "$IPV4" ] && [ "$DHCP_MODE" != "true" ]; then
-      [ -t 0 ] || die "非交互环境请用 --ipv4 或 --dhcp 指定 IP 方式"
-      while true; do
-        read -r -p "IP 方式 [1] DHCP [2] 静态 IP: " ip_choice
-        case "$ip_choice" in
-          1 | dhcp) DHCP_MODE="true"; IPV4=""; break ;;
-          2 | static) DHCP_MODE="false"; IPV4=$(ask_required "虚拟 IP（全网唯一）"); break ;;
-          *) echo "无效输入，请重新选择" ;;
-        esac
-      done
-    fi
-
-    if [ -n "$IPV4" ]; then
-      DHCP_MODE="false"
-      if ! [[ "$IPV4" =~ ^([0-9]{1,3}\.){3}[0-9]{1,3}$ ]]; then
-        die "虚拟 IP 格式不正确: $IPV4"
+    if [ "$MODE" = "forward" ]; then
+      # no_tun 模式不需要虚拟 IP
+      IPV4=""
+      DHCP_MODE=""
+      CONFIG_NAME="forward"
+    else
+      if [ -n "$IPV4" ] && [ "$DHCP_MODE" = "true" ]; then
+        die "--ipv4 与 --dhcp 不能同时使用"
       fi
-      IFS='.' read -r o1 o2 o3 o4 <<< "$IPV4"
-      for o in "$o1" "$o2" "$o3" "$o4"; do
-        [ "$o" -le 255 ] 2>/dev/null || die "虚拟 IP 含非法段: $IPV4"
-      done
-    else
-      DHCP_MODE="true"
+
+      if [ -z "$IPV4" ] && [ "$DHCP_MODE" != "true" ]; then
+        [ -t 0 ] || die "非交互环境请用 --ipv4 或 --dhcp 指定 IP 方式"
+        while true; do
+          read -r -p "IP 方式 [1] DHCP [2] 静态 IP: " ip_choice
+          case "$ip_choice" in
+            1 | dhcp) DHCP_MODE="true"; IPV4=""; break ;;
+            2 | static) DHCP_MODE="false"; IPV4=$(ask_required "虚拟 IP（全网唯一）"); break ;;
+            *) echo "无效输入，请重新选择" ;;
+          esac
+        done
+      fi
+
+      if [ -n "$IPV4" ]; then
+        DHCP_MODE="false"
+        if ! [[ "$IPV4" =~ ^([0-9]{1,3}\.){3}[0-9]{1,3}$ ]]; then
+          die "虚拟 IP 格式不正确: $IPV4"
+        fi
+        IFS='.' read -r o1 o2 o3 o4 <<< "$IPV4"
+        for o in "$o1" "$o2" "$o3" "$o4"; do
+          [ "$o" -le 255 ] 2>/dev/null || die "虚拟 IP 含非法段: $IPV4"
+        done
+      else
+        DHCP_MODE="true"
+      fi
+
+      if [ "$MODE" = "hybrid" ]; then
+        CONFIG_NAME="hybrid"
+      else
+        CONFIG_NAME="client"
+      fi
     fi
 
-    if [ "$MODE" = "hybrid" ]; then
-      CONFIG_NAME="hybrid"
-    else
-      CONFIG_NAME="client"
-    fi
   fi
 
   case "$RELAY_PORT" in
@@ -345,6 +369,7 @@ COLLECT_INPUT() {
     relay) INSTANCE_NAME="easytier-relay" ;;
     client) INSTANCE_NAME="easytier-client" ;;
     hybrid) INSTANCE_NAME="easytier-hybrid" ;;
+    forward) INSTANCE_NAME="easytier-forward" ;;
   esac
   NODE_HOSTNAME=$(hostname 2>/dev/null | tr -c 'A-Za-z0-9_-' '-')
   NODE_HOSTNAME=${NODE_HOSTNAME%-}
@@ -376,6 +401,34 @@ listeners = [
 ]
 exit_nodes = []
 rpc_portal = "0.0.0.0:0"
+
+[flags]
+no_tun = true
+relay_network_whitelist = "$NETWORK_NAME"
+EOF
+      ;;
+    forward)
+      cat > "$CONFIG_FILE" <<EOF
+instance_name = "$INSTANCE_NAME"
+hostname = "$NODE_HOSTNAME"
+machine_id = "$MACHINE_ID"
+
+listeners = [
+    "tcp://0.0.0.0:${RELAY_PORT}",
+    "udp://0.0.0.0:${RELAY_PORT}",
+]
+exit_nodes = []
+rpc_portal = "0.0.0.0:0"
+
+[network_identity]
+network_name = "$NETWORK_NAME"
+network_secret = "$NETWORK_SECRET"
+
+[[peer]]
+uri = "tcp://${RELAY_HOST}:${RELAY_PORT}"
+
+[[peer]]
+uri = "udp://${RELAY_HOST}:${RELAY_PORT}"
 
 [flags]
 no_tun = true
@@ -476,10 +529,17 @@ WantedBy=multi-user.target
 EOF
 
     CAP_LINES=""
-    if [ "$MODE" != "relay" ]; then
-      CAP_LINES="AmbientCapabilities=CAP_NET_ADMIN
+    case "$MODE" in
+      client | hybrid)
+        CAP_LINES="AmbientCapabilities=CAP_NET_ADMIN
 CapabilityBoundingSet=CAP_NET_ADMIN"
-    fi
+        ;;
+      forward)
+        # no_tun，只需绑定 1024 以下端口
+        CAP_LINES="AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE"
+        ;;
+    esac
     mkdir -p /etc/systemd/system/easytier@.service.d
     cat > /etc/systemd/system/easytier@.service.d/override.conf <<EOF
 [Service]
@@ -514,13 +574,20 @@ EOF
 }
 
 SETUP_CAPABILITIES() {
-  # 客户端和混合模式都要建 TUN；中继零 capability
+  # 中继零 capability；客户端/混合要建 TUN；forward 是 no_tun，只需绑定低端口
   [ "$MODE" = "relay" ] && return
-  echo 'KERNEL=="tun", MODE="0666"' > /etc/udev/rules.d/99-tun.rules
-  udevadm control --reload-rules >/dev/null 2>&1 || true
-  udevadm trigger >/dev/null 2>&1 || true
+  if [ "$MODE" != "forward" ]; then
+    echo 'KERNEL=="tun", MODE="0666"' > /etc/udev/rules.d/99-tun.rules
+    udevadm control --reload-rules >/dev/null 2>&1 || true
+    udevadm trigger >/dev/null 2>&1 || true
+  fi
   if command -v setcap >/dev/null 2>&1; then
-    setcap 'cap_net_admin+ep' "$INSTALL_PATH/easytier-core" \
+    if [ "$MODE" = "forward" ]; then
+      CAPS='cap_net_bind_service+ep'
+    else
+      CAPS='cap_net_admin+ep'
+    fi
+    setcap "$CAPS" "$INSTALL_PATH/easytier-core" \
       || die "setcap 失败；请安装 libcap2-bin 后重试"
   else
     echo -e "${YELLOW_COLOR}警告: 未找到 setcap，systemd 的 AmbientCapabilities 仍会生效${RES}"
@@ -532,13 +599,16 @@ OPEN_FIREWALL() {
     echo -e "${YELLOW_COLOR}非交互环境：请手动在防火墙/安全组放行端口${RES}"
     return
   fi
-  if [ "$MODE" = "relay" ] || [ "$MODE" = "hybrid" ]; then
+  if [ "$MODE" = "relay" ] || [ "$MODE" = "hybrid" ] || [ "$MODE" = "forward" ]; then
     if command -v ufw >/dev/null 2>&1; then
-      read -r -p "检测到 ufw，是否放行 ${RELAY_PORT}/tcp 与 ${RELAY_PORT}/udp? [y/N]: " answer
+      PORTS="$RELAY_PORT"
+      read -r -p "检测到 ufw，是否放行端口 ${PORTS} 的 tcp 与 udp? [y/N]: " answer
       case "$answer" in
         y | Y)
-          ufw allow "${RELAY_PORT}/tcp" >/dev/null && ufw allow "${RELAY_PORT}/udp" >/dev/null \
-            && echo -e "${GREEN_COLOR}ufw 已放行 ${RELAY_PORT}/tcp 与 udp${RES}"
+          for p in $PORTS; do
+            ufw allow "${p}/tcp" >/dev/null && ufw allow "${p}/udp" >/dev/null
+          done
+          echo -e "${GREEN_COLOR}ufw 已放行 ${PORTS} 的 tcp 与 udp${RES}"
           ;;
         *) echo -e "${YELLOW_COLOR}未修改 ufw，请自行放行端口${RES}" ;;
       esac
@@ -551,9 +621,10 @@ START_SERVICE() {
     systemctl daemon-reload
     # 同一台机器只保留一个实例，避免 RPC 端口冲突
     case "$MODE" in
-      relay) OTHER_SERVICES="easytier@client easytier@hybrid" ;;
-      client) OTHER_SERVICES="easytier@default easytier@hybrid" ;;
-      hybrid) OTHER_SERVICES="easytier@default easytier@client" ;;
+      relay) OTHER_SERVICES="easytier@client easytier@hybrid easytier@forward" ;;
+      client) OTHER_SERVICES="easytier@default easytier@hybrid easytier@forward" ;;
+      hybrid) OTHER_SERVICES="easytier@default easytier@client easytier@forward" ;;
+      forward) OTHER_SERVICES="easytier@default easytier@client easytier@hybrid" ;;
     esac
     for other in $OTHER_SERVICES; do
       systemctl disable --now "$other" >/dev/null 2>&1 || true
@@ -566,8 +637,12 @@ START_SERVICE() {
 }
 
 INSTALL() {
-  CHECK
   COLLECT_INPUT
+  if [ "$MODE" = "uninstall" ]; then
+    UNINSTALL
+    exit 0
+  fi
+  CHECK
   FETCH_RELEASE
 
   cp -f "$SRC_DIR/easytier-core" "$SRC_DIR/easytier-cli" "$INSTALL_PATH/"
@@ -596,10 +671,10 @@ SUCCESS() {
   echo "  配置    : $CONFIG_FILE"
   echo "  服务    : $SERVICE"
   echo "  网络名  : $NETWORK_NAME"
-  if [ "$MODE" = "relay" ] || [ "$MODE" = "hybrid" ]; then
+  if [ "$MODE" = "relay" ] || [ "$MODE" = "hybrid" ] || [ "$MODE" = "forward" ]; then
     echo "  监听    : tcp/udp ${RELAY_PORT}（防火墙/安全组需放行）"
   fi
-  if [ "$MODE" != "relay" ]; then
+  if [ "$MODE" = "client" ] || [ "$MODE" = "hybrid" ]; then
     echo "  中继    : tcp://${RELAY_HOST}:${RELAY_PORT}"
     if [ "$DHCP_MODE" = "true" ]; then
       echo "  IP 方式 : DHCP"
@@ -607,6 +682,10 @@ SUCCESS() {
       echo "  虚拟 IP : $IPV4"
     fi
     echo "  TUN     : $DEV_NAME"
+  fi
+  if [ "$MODE" = "forward" ]; then
+    echo "  中继    : tcp://${RELAY_HOST}:${RELAY_PORT}"
+    echo "  TUN     : 不建（no_tun，用户态协议栈）"
   fi
   echo
   echo "验证命令:"
@@ -617,16 +696,49 @@ SUCCESS() {
     echo "  ${INSTALL_PATH}/easytier-cli peer"
     echo "  ${INSTALL_PATH}/easytier-cli node"
   fi
-  if [ "$MODE" != "relay" ]; then
+  if [ "$MODE" = "client" ] || [ "$MODE" = "hybrid" ]; then
     echo "  ip a show ${DEV_NAME}"
     echo "  ping <对端虚拟IP>"
     echo -e "${YELLOW_COLOR}P2P 已默认开启；如打洞失败会自动回退到中继${RES}"
+  fi
+  if [ "$MODE" = "forward" ]; then
+    echo
+    echo "端口转发配置模板（按需修改后追加到 ${CONFIG_FILE}）："
+    cat <<'TPL'
+[[port_forward]]
+bind_addr = "0.0.0.0:80"
+dst_addr = "10.126.126.2:2345"
+proto = "tcp"
+TPL
+    echo
+    echo "说明："
+    echo "  bind_addr 是公网监听地址:端口；1024 以下端口已通过 CAP_NET_BIND_SERVICE 授权"
+    echo "  dst_addr 必须是虚拟网 IPv4:端口，不能写域名或宿主网段地址"
+    echo "  可追加多条 [[port_forward]]，规则改完后执行："
+    echo "  systemctl restart ${SERVICE}"
+    echo "  防火墙/云安全组需放行对应监听端口"
   fi
   echo
 }
 
 UNINSTALL() {
   echo -e "${GREEN_COLOR}卸载 EasyTier ...${RES}"
+
+  if [ "$REMOVE_USER" = "true" ]; then
+    DELETE_USER=true
+  elif [ "$REMOVE_USER" = "false" ]; then
+    DELETE_USER=false
+  elif [ -t 0 ]; then
+    read -r -p "是否同时删除 easytier 系统用户? [y/N]: " answer
+    case "$answer" in
+      y | Y | yes | YES) DELETE_USER=true ;;
+      *) DELETE_USER=false ;;
+    esac
+  else
+    DELETE_USER=false
+    echo -e "${YELLOW_COLOR}非交互环境：默认保留 easytier 用户（如需删除请加 --remove-user）${RES}"
+  fi
+
   if [ "$INIT_SYSTEM" = "systemd" ]; then
     mapfile -t UNITS < <(systemctl list-unit-files --type=service --no-legend 2>/dev/null \
       | awk '{print $1}' | grep '^easytier@' || true)
@@ -645,7 +757,22 @@ UNINSTALL() {
   rm -f /etc/udev/rules.d/99-tun.rules
   rm -rf "$INSTALL_PATH"
   if [ "$INIT_SYSTEM" = "systemd" ]; then systemctl daemon-reload; fi
-  echo -e "${GREEN_COLOR}EasyTier 已卸载（easytier 系统用户保留）${RES}"
+
+  USER_REMOVED=false
+  if $DELETE_USER && id easytier >/dev/null 2>&1; then
+    if userdel easytier; then
+      groupdel easytier >/dev/null 2>&1 || true
+      USER_REMOVED=true
+    else
+      echo -e "${YELLOW_COLOR}删除 easytier 用户失败，请手动处理${RES}"
+    fi
+  fi
+
+  if $USER_REMOVED; then
+    echo -e "${GREEN_COLOR}EasyTier 已卸载（easytier 系统用户已删除）${RES}"
+  else
+    echo -e "${GREEN_COLOR}EasyTier 已卸载（easytier 系统用户保留）${RES}"
+  fi
 }
 
 UPDATE() {
@@ -679,8 +806,13 @@ UPDATE() {
     cp -af "$BACKUP_DIR/config/." "$INSTALL_PATH/config/"
   fi
 
-  if [ "$old_mode" != "relay" ] && command -v setcap >/dev/null 2>&1; then
-    setcap 'cap_net_admin+ep' "$INSTALL_PATH/easytier-core" || true
+  if command -v setcap >/dev/null 2>&1; then
+    case "$old_mode" in
+      client | hybrid) CAPS='cap_net_admin+ep' ;;
+      forward) CAPS='cap_net_bind_service+ep' ;;
+      *) CAPS="" ;;
+    esac
+    [ -n "$CAPS" ] && setcap "$CAPS" "$INSTALL_PATH/easytier-core" || true
   fi
 
   if [ "$INIT_SYSTEM" = "systemd" ]; then

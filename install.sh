@@ -32,26 +32,27 @@ HELP() {
   echo "用法: ./install.sh [命令] [选项] [安装路径]"
   echo
   echo "命令:"
-  echo "  install    安装 EasyTier（引导选择: 中继 / 客户端 / 混合 / 端口转发）"
+  echo "  install    安装 EasyTier（引导选择: 中继 / 客户端 / 混合 / 端口转发 / 单向客户端）"
   echo "  update     从 GitHub 官方 Releases 更新"
   echo "  uninstall  一键卸载（独立命令，不经过安装流程）"
   echo "  help       显示帮助"
   echo
   echo "安装模式:"
-  echo "  relay   中继: 不建 TUN，监听端口为其他节点转发，零特权"
-  echo "  client  客户端: 建 TUN 加入网络，连接中继，不监听端口"
-  echo "  hybrid  混合: 建 TUN 加入网络，同时监听端口为其他节点中继"
-  echo "  forward 中继+端口转发: no_tun 加入网络，安装后打印端口转发配置模板，只需 NET_BIND_SERVICE"
+  echo "  relay   中继服务器: 放在公网把大家连起来，不建虚拟网卡，权限最小"
+  echo "  client  客户端: 建虚拟网卡，主动连接中继，适合普通机器"
+  echo "  hybrid  混合节点: 既建虚拟网卡，又允许别人连进来"
+  echo "  forward 端口转发: 不建虚拟网卡，把公网端口转到虚拟网里的服务，如 80 → 内网网站"
+  echo "  oneway  单向客户端: 不建虚拟网卡，别人能访问它；它主动访问别人要配端口转发"
   echo
   echo "选项（不提供时全部交互式输入，没有默认值）:"
-  echo "  --mode relay|client|hybrid|forward   安装模式"
+  echo "  --mode relay|client|hybrid|forward|oneway   安装模式"
   echo "  --version TAG                指定 release 标签（默认使用官方 main 分支的 nightly 构建）"
   echo "  --network-name NAME          网络名"
-  echo "  --network-secret SECRET      网络密钥（客户端/混合/端口转发）"
-  echo "  --relay-host HOST            要连接的中继域名/IP（客户端/混合/端口转发）"
+  echo "  --network-secret SECRET      网络密钥（客户端/混合/端口转发/单向客户端）"
+  echo "  --relay-host HOST            要连接的中继域名/IP（客户端/混合/端口转发/单向客户端）"
   echo "  --relay-port PORT            中继/监听端口，TCP+UDP 同端口"
-  echo "  --ipv4 IP                    使用静态虚拟 IP（客户端/混合）"
-  echo "  --dhcp                       使用 DHCP 分配虚拟 IP（客户端/混合）"
+  echo "  --ipv4 IP                    使用静态虚拟 IP（客户端/混合/端口转发/单向客户端）"
+  echo "  --dhcp                       使用 DHCP 分配虚拟 IP（客户端/混合/端口转发/单向客户端）"
   echo "  --token TOKEN                GitHub token（可选，用于 API 限流）"
   echo "  --skip-folder-verify         安装目录非空时也继续"
   echo "  --skip-folder-fix            不自动在安装路径后追加 /easytier"
@@ -63,6 +64,7 @@ HELP() {
   echo "  ./install.sh install --mode relay"
   echo "  ./install.sh install --mode hybrid --version v2.6.4"
   echo "  ./install.sh install --mode forward"
+  echo "  ./install.sh install --mode oneway"
   echo "  ./install.sh update --version v2.6.4"
   echo "  ./install.sh uninstall"
   echo
@@ -205,6 +207,7 @@ ask_required() {
   [ -t 0 ] || die "非交互环境请用命令行参数提供: $prompt（用 help 查看参数）"
   while [ -z "$answer" ]; do
     read -r -p "$prompt: " answer
+    [ -z "$answer" ] && echo "这一项不能为空，请重新输入"
   done
   printf '%s' "$answer"
 }
@@ -270,29 +273,32 @@ COLLECT_INPUT() {
   fi
 
   if [ -z "$MODE" ]; then
-    [ -t 0 ] || die "非交互环境请用 --mode relay、client、hybrid 或 forward 指定模式"
-    echo -e "\r\n${GREEN_COLOR}请选择安装模式${RES}"
-    echo "  1) relay   中继: 不建 TUN，只监听端口转发"
-    echo "  2) client  客户端: 建 TUN 加入网络，连接中继"
-    echo "  3) hybrid  混合: 建 TUN 加入网络，同时监听端口为其他节点中继"
-    echo "  4) forward 中继+端口转发: 低端口监听并转发到虚拟 IP"
+    [ -t 0 ] || die "非交互环境请用 --mode relay、client、hybrid、forward 或 oneway 指定模式"
+    echo -e "\r\n${GREEN_COLOR}第 1 步：选择这台机器扮演什么角色${RES}"
+    echo "  1) 中继服务器 (relay)    — 放在公网，负责把其他机器连起来；不建虚拟网卡，权限最小"
+    echo "  2) 客户端 (client)       — 普通机器，建虚拟网卡，主动连接中继"
+    echo "  3) 混合节点 (hybrid)     — 既建虚拟网卡，又允许别人连进来"
+    echo "  4) 端口转发 (forward)    — 不建虚拟网卡，把公网端口转到虚拟网里的服务（如 80 → 内网网站）"
+    echo "  5) 单向客户端 (oneway)   — 不建虚拟网卡，别人能访问它；它主动访问别人需要配端口转发"
     while true; do
-      read -r -p "输入 1 / 2 / 3 / 4: " choice
+      read -r -p "请输入数字 1-5: " choice
       case "$choice" in
         1 | relay) MODE="relay"; break ;;
         2 | client) MODE="client"; break ;;
         3 | hybrid) MODE="hybrid"; break ;;
         4 | forward) MODE="forward"; break ;;
-        *) echo "无效输入，请重新选择" ;;
+        5 | oneway) MODE="oneway"; break ;;
+        *) echo "请只输入 1 到 5 的数字" ;;
       esac
     done
   fi
   case "$MODE" in
-    relay | client | hybrid | forward) ;;
-    *) die "--mode 只能是 relay、client、hybrid 或 forward" ;;
+    relay | client | hybrid | forward | oneway) ;;
+    *) die "模式只能是 relay、client、hybrid、forward 或 oneway（交互安装时先选 1-5）" ;;
   esac
 
-  NETWORK_NAME=${NETWORK_NAME:-$(ask_required "网络名称")}
+  echo -e "\r\n${GREEN_COLOR}第 2 步：填写组网信息（同一网络的所有机器要写一致）${RES}"
+  NETWORK_NAME=${NETWORK_NAME:-$(ask_required "网络名称（例如 hongyan-network）")}
   validate_value "$NETWORK_NAME" "网络名称"
 
   if [ "$MODE" = "relay" ]; then
@@ -302,64 +308,61 @@ COLLECT_INPUT() {
     IPV4=""
     DHCP_MODE=""
     CONFIG_NAME="default"
-    RELAY_PORT=${RELAY_PORT:-$(ask_required "端口（TCP/UDP 同端口）")}
+    RELAY_PORT=${RELAY_PORT:-$(ask_required "监听端口（其他机器连你时用的端口，例如 41410；TCP 和 UDP 都要放行）")}
   else
-    # 客户端/混合/端口转发都要加入虚拟网络，需要密钥和中继地址
-    NETWORK_SECRET=${NETWORK_SECRET:-$(ask_required "网络密钥（建议 openssl rand -base64 16 生成）")}
-    RELAY_HOST=${RELAY_HOST:-$(ask_required "中继节点地址（域名或公网 IP）")}
-    RELAY_PORT=${RELAY_PORT:-$(ask_required "端口（TCP/UDP 同端口）")}
+    # 客户端/混合/端口转发/单向客户端都要加入虚拟网络，需要密钥和中继地址
+    NETWORK_SECRET=${NETWORK_SECRET:-$(ask_required "网络密钥（同一网络必须一致；可用命令 openssl rand -base64 16 生成）")}
+    RELAY_HOST=${RELAY_HOST:-$(ask_required "中继地址（填中继服务器的域名或公网 IP，例如 net.rao.jx.cn；不要填本机地址）")}
+    RELAY_PORT=${RELAY_PORT:-$(ask_required "中继端口（和中继服务器上的端口保持一致，例如 41410）")}
     validate_value "$NETWORK_SECRET" "网络密钥"
     validate_value "$RELAY_HOST" "中继地址"
 
-    if [ "$MODE" = "forward" ]; then
-      # no_tun 模式不需要虚拟 IP
-      IPV4=""
-      DHCP_MODE=""
-      CONFIG_NAME="forward"
-    else
-      if [ -n "$IPV4" ] && [ "$DHCP_MODE" = "true" ]; then
-        die "--ipv4 与 --dhcp 不能同时使用"
-      fi
-
-      if [ -z "$IPV4" ] && [ "$DHCP_MODE" != "true" ]; then
-        [ -t 0 ] || die "非交互环境请用 --ipv4 或 --dhcp 指定 IP 方式"
-        while true; do
-          read -r -p "IP 方式 [1] DHCP [2] 静态 IP: " ip_choice
-          case "$ip_choice" in
-            1 | dhcp) DHCP_MODE="true"; IPV4=""; break ;;
-            2 | static) DHCP_MODE="false"; IPV4=$(ask_required "虚拟 IP（全网唯一）"); break ;;
-            *) echo "无效输入，请重新选择" ;;
-          esac
-        done
-      fi
-
-      if [ -n "$IPV4" ]; then
-        DHCP_MODE="false"
-        if ! [[ "$IPV4" =~ ^([0-9]{1,3}\.){3}[0-9]{1,3}$ ]]; then
-          die "虚拟 IP 格式不正确: $IPV4"
-        fi
-        IFS='.' read -r o1 o2 o3 o4 <<< "$IPV4"
-        for o in "$o1" "$o2" "$o3" "$o4"; do
-          [ "$o" -le 255 ] 2>/dev/null || die "虚拟 IP 含非法段: $IPV4"
-        done
-      else
-        DHCP_MODE="true"
-      fi
-
-      if [ "$MODE" = "hybrid" ]; then
-        CONFIG_NAME="hybrid"
-      else
-        CONFIG_NAME="client"
-      fi
+    if [ -n "$IPV4" ] && [ "$DHCP_MODE" = "true" ]; then
+      die "--ipv4 与 --dhcp 不能同时使用"
     fi
 
+    if [ -z "$IPV4" ] && [ "$DHCP_MODE" != "true" ]; then
+      [ -t 0 ] || die "非交互环境请用 --ipv4 或 --dhcp 指定 IP 方式"
+      echo
+      echo "虚拟 IP 获取方式："
+      echo "  1) DHCP     — 自动分配，省事；重启后可能变化"
+      echo "  2) 静态 IP  — 自己指定固定地址，适合服务器；必须全网唯一"
+      while true; do
+        read -r -p "请输入 1 或 2: " ip_choice
+        case "$ip_choice" in
+          1 | dhcp) DHCP_MODE="true"; IPV4=""; break ;;
+          2 | static) DHCP_MODE="false"; IPV4=$(ask_required "静态虚拟 IP（例如 192.168.199.5，确保没被其他机器占用）"); break ;;
+          *) echo "请只输入 1 或 2" ;;
+        esac
+      done
+    fi
+
+    if [ -n "$IPV4" ]; then
+      DHCP_MODE="false"
+      if ! [[ "$IPV4" =~ ^([0-9]{1,3}\.){3}[0-9]{1,3}$ ]]; then
+        die "虚拟 IP 格式不对，应该像 192.168.199.5 这样写四段数字（你填的是: $IPV4）"
+      fi
+      IFS='.' read -r o1 o2 o3 o4 <<< "$IPV4"
+      for o in "$o1" "$o2" "$o3" "$o4"; do
+        [ "$o" -le 255 ] 2>/dev/null || die "虚拟 IP 每一段只能是 0 到 255（你填的是: $IPV4）"
+      done
+    else
+      DHCP_MODE="true"
+    fi
+
+    case "$MODE" in
+      hybrid) CONFIG_NAME="hybrid" ;;
+      forward) CONFIG_NAME="forward" ;;
+      oneway) CONFIG_NAME="oneway" ;;
+      *) CONFIG_NAME="client" ;;
+    esac
   fi
 
   case "$RELAY_PORT" in
-    '' | *[!0-9]*) die "端口必须是数字" ;;
+    '' | *[!0-9]*) die "端口要填数字，比如 41410（你填的是: $RELAY_PORT）" ;;
   esac
   if [ "$RELAY_PORT" -lt 1 ] || [ "$RELAY_PORT" -gt 65535 ]; then
-    die "端口必须在 1-65535 之间"
+    die "端口要在 1 到 65535 之间（你填的是: $RELAY_PORT）"
   fi
 
   # 实例名、hostname、machine_id、TUN 设备名均按模式自动生成
@@ -368,6 +371,7 @@ COLLECT_INPUT() {
     client) INSTANCE_NAME="easytier-client" ;;
     hybrid) INSTANCE_NAME="easytier-hybrid" ;;
     forward) INSTANCE_NAME="easytier-forward" ;;
+    oneway) INSTANCE_NAME="easytier-oneway" ;;
   esac
   NODE_HOSTNAME=$(hostname 2>/dev/null | tr -c 'A-Za-z0-9_-' '-')
   NODE_HOSTNAME=${NODE_HOSTNAME%-}
@@ -411,6 +415,7 @@ instance_name = "$INSTANCE_NAME"
 hostname = "$NODE_HOSTNAME"
 machine_id = "$MACHINE_ID"
 
+$IP_LINES
 listeners = [
     "tcp://0.0.0.0:${RELAY_PORT}",
     "udp://0.0.0.0:${RELAY_PORT}",
@@ -431,6 +436,31 @@ uri = "udp://${RELAY_HOST}:${RELAY_PORT}"
 [flags]
 no_tun = true
 relay_network_whitelist = "$NETWORK_NAME"
+EOF
+      ;;
+    oneway)
+      cat > "$CONFIG_FILE" <<EOF
+instance_name = "$INSTANCE_NAME"
+hostname = "$NODE_HOSTNAME"
+machine_id = "$MACHINE_ID"
+
+$IP_LINES
+listeners = []
+exit_nodes = []
+rpc_portal = "127.0.0.1:15888"
+
+[network_identity]
+network_name = "$NETWORK_NAME"
+network_secret = "$NETWORK_SECRET"
+
+[[peer]]
+uri = "tcp://${RELAY_HOST}:${RELAY_PORT}"
+
+[[peer]]
+uri = "udp://${RELAY_HOST}:${RELAY_PORT}"
+
+[flags]
+no_tun = true
 EOF
       ;;
     client)
@@ -532,7 +562,7 @@ EOF
         CAP_LINES="AmbientCapabilities=CAP_NET_ADMIN
 CapabilityBoundingSet=CAP_NET_ADMIN"
         ;;
-      forward)
+      forward | oneway)
         # no_tun，只需绑定 1024 以下端口
         CAP_LINES="AmbientCapabilities=CAP_NET_BIND_SERVICE
 CapabilityBoundingSet=CAP_NET_BIND_SERVICE"
@@ -574,13 +604,13 @@ EOF
 SETUP_CAPABILITIES() {
   # 中继零 capability；客户端/混合要建 TUN；forward 是 no_tun，只需绑定低端口
   [ "$MODE" = "relay" ] && return
-  if [ "$MODE" != "forward" ]; then
+  if [ "$MODE" != "forward" ] && [ "$MODE" != "oneway" ]; then
     echo 'KERNEL=="tun", MODE="0666"' > /etc/udev/rules.d/99-tun.rules
     udevadm control --reload-rules >/dev/null 2>&1 || true
     udevadm trigger >/dev/null 2>&1 || true
   fi
   if command -v setcap >/dev/null 2>&1; then
-    if [ "$MODE" = "forward" ]; then
+    if [ "$MODE" = "forward" ] || [ "$MODE" = "oneway" ]; then
       CAPS='cap_net_bind_service+ep'
     else
       CAPS='cap_net_admin+ep'
@@ -600,7 +630,7 @@ OPEN_FIREWALL() {
   if [ "$MODE" = "relay" ] || [ "$MODE" = "hybrid" ] || [ "$MODE" = "forward" ]; then
     if command -v ufw >/dev/null 2>&1; then
       PORTS="$RELAY_PORT"
-      read -r -p "检测到 ufw，是否放行端口 ${PORTS} 的 tcp 与 udp? [y/N]: " answer
+      read -r -p "检测到系统防火墙 ufw。要不要自动放行 ${PORTS} 的 TCP 和 UDP？不放行的话别的机器连不上 [y/N]: " answer
       case "$answer" in
         y | Y)
           for p in $PORTS; do
@@ -619,10 +649,11 @@ START_SERVICE() {
     systemctl daemon-reload
     # 同一台机器只保留一个实例，避免 RPC 端口冲突
     case "$MODE" in
-      relay) OTHER_SERVICES="easytier@client easytier@hybrid easytier@forward" ;;
-      client) OTHER_SERVICES="easytier@default easytier@hybrid easytier@forward" ;;
-      hybrid) OTHER_SERVICES="easytier@default easytier@client easytier@forward" ;;
-      forward) OTHER_SERVICES="easytier@default easytier@client easytier@hybrid" ;;
+      relay) OTHER_SERVICES="easytier@client easytier@hybrid easytier@forward easytier@oneway" ;;
+      client) OTHER_SERVICES="easytier@default easytier@hybrid easytier@forward easytier@oneway" ;;
+      hybrid) OTHER_SERVICES="easytier@default easytier@client easytier@forward easytier@oneway" ;;
+      forward) OTHER_SERVICES="easytier@default easytier@client easytier@hybrid easytier@oneway" ;;
+      oneway) OTHER_SERVICES="easytier@default easytier@client easytier@hybrid easytier@forward" ;;
     esac
     for other in $OTHER_SERVICES; do
       systemctl disable --now "$other" >/dev/null 2>&1 || true
@@ -677,8 +708,13 @@ SUCCESS() {
     fi
     echo "  TUN     : $DEV_NAME"
   fi
-  if [ "$MODE" = "forward" ]; then
+  if [ "$MODE" = "forward" ] || [ "$MODE" = "oneway" ]; then
     echo "  中继    : tcp://${RELAY_HOST}:${RELAY_PORT}"
+    if [ "$DHCP_MODE" = "true" ]; then
+      echo "  IP 方式 : DHCP"
+    else
+      echo "  虚拟 IP : $IPV4"
+    fi
     echo "  TUN     : 不建（no_tun，用户态协议栈）"
   fi
   echo
@@ -690,12 +726,16 @@ SUCCESS() {
     echo "  ${INSTALL_PATH}/easytier-cli peer"
     echo "  ${INSTALL_PATH}/easytier-cli node"
   fi
+  if [ "$MODE" = "oneway" ]; then
+    echo "  ${INSTALL_PATH}/easytier-cli --rpc-portal 127.0.0.1:15888 peer"
+    echo "  ${INSTALL_PATH}/easytier-cli --rpc-portal 127.0.0.1:15888 node"
+  fi
   if [ "$MODE" = "client" ] || [ "$MODE" = "hybrid" ]; then
     echo "  ip a show ${DEV_NAME}"
     echo "  ping <对端虚拟IP>"
     echo -e "${YELLOW_COLOR}P2P 已默认开启；如打洞失败会自动回退到中继${RES}"
   fi
-  if [ "$MODE" = "forward" ]; then
+  if [ "$MODE" = "forward" ] || [ "$MODE" = "oneway" ]; then
     echo
     echo "端口转发配置模板（按需修改后追加到 ${CONFIG_FILE}）："
     cat <<'TPL'
@@ -706,8 +746,12 @@ proto = "tcp"
 TPL
     echo
     echo "说明："
-    echo "  bind_addr 是公网监听地址:端口；1024 以下端口已通过 CAP_NET_BIND_SERVICE 授权"
+    echo "  bind_addr 必须写成完整 IP:端口（如 0.0.0.0:80），不能写成 :80；1024 以下端口已通过 CAP_NET_BIND_SERVICE 授权"
     echo "  dst_addr 必须是虚拟网 IPv4:端口，不能写域名或宿主网段地址"
+    if [ "$MODE" = "forward" ]; then
+      echo "  如果本机就是中继服务器，请删除配置中的 [[peer]] 段（tcp/udp 两段），否则会自连接报 peer id conflict"
+    fi
+    echo "  no_tun 节点不能主动访问虚拟网，主动访问靠这里的 [[port_forward]] 规则"
     echo "  可追加多条 [[port_forward]]，规则改完后执行："
     echo "  systemctl restart ${SERVICE}"
     echo "  防火墙/云安全组需放行对应监听端口"
@@ -723,7 +767,7 @@ UNINSTALL() {
   elif [ "$REMOVE_USER" = "false" ]; then
     DELETE_USER=false
   elif [ -t 0 ]; then
-    read -r -p "是否同时删除 easytier 系统用户? [y/N]: " answer
+    read -r -p "是否删除运行用的 easytier 系统用户？保留更安全、以后重装方便；删除则清理更彻底 [y/N]: " answer
     case "$answer" in
       y | Y | yes | YES) DELETE_USER=true ;;
       *) DELETE_USER=false ;;
@@ -803,7 +847,7 @@ UPDATE() {
   if command -v setcap >/dev/null 2>&1; then
     case "$old_mode" in
       client | hybrid) CAPS='cap_net_admin+ep' ;;
-      forward) CAPS='cap_net_bind_service+ep' ;;
+      forward | oneway) CAPS='cap_net_bind_service+ep' ;;
       *) CAPS="" ;;
     esac
     [ -n "$CAPS" ] && setcap "$CAPS" "$INSTALL_PATH/easytier-core" || true

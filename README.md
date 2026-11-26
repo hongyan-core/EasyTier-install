@@ -1,11 +1,13 @@
 # EasyTier 安装脚本（本地定制仓库）
 
-本仓库只保留定制安装脚本和许可证，**不包含 EasyTier 源码**。二进制包直接取自 GitHub 官方 Releases。
+本仓库只保留定制安装脚本和许可证，**不包含 EasyTier 源码**。安装时可选从 GitHub 官方源、作者自用备份源或 GH-Proxy 加速源获取二进制包，也可以先下载安装包、再用本地包安装。
 
 源码、文档和问题反馈请访问官方代码仓库：<https://github.com/EasyTier/EasyTier>
 
 - 官方文档：<https://easytier.cn/>
-- 官方预编译包（安装脚本的下载源）：<https://github.com/EasyTier/EasyTier/releases>
+- 官方源：<https://github.com/EasyTier/EasyTier/releases>
+- 自用源（备份包）：<https://git.rao.jx.cn/hongyan/EasyTier/releases>
+- GH-Proxy 加速源使用说明：<https://gh-proxy.com/docs/github-accelerator>
 
 ## 本仓库内容
 
@@ -35,7 +37,7 @@
 
 实例名、hostname、machine_id、TUN 设备名由脚本按模式自动生成，无需输入。
 
-需要自动化时可用 `--mode`、`--network-name`、`--version`、`--ipv4`、`--dhcp` 等参数，详见：
+需要自动化时可用 `--mode`、`--network-name`、`--version`、`--source`、`--local-file`、`--ipv4`、`--dhcp` 等参数，详见：
 
 ```bash
 bash install.sh help
@@ -51,14 +53,16 @@ sudo bash /tmp/easytier-install.sh install
 其他命令：
 
 ```bash
-sudo bash /tmp/easytier-install.sh update      # 从 GitHub 官方 Releases 更新
+sudo bash /tmp/easytier-install.sh update      # 从所选下载源更新，配置保持不变
 sudo bash /tmp/easytier-install.sh uninstall   # 卸载
 ```
+
+安装时如果不传 `--source`，会交互式询问下载源（官方源 / 自用源 / 加速源）；非交互环境默认官方源。
 
 脚本需要 root 运行，依赖 `curl` 与 `unzip`。默认安装目录 `/opt/easytier`，配置在 `/opt/easytier/config/`，服务实例名取决于所选模式。
 
 ```bash
-systemctl status easytier@default     # 或 easytier@client / easytier@hybrid / easytier@forward
+systemctl status easytier@default     # 或 easytier@client / easytier@hybrid / easytier@forward / easytier@oneway
 journalctl -u easytier@client -n 50 --no-pager
 ```
 
@@ -134,16 +138,45 @@ proto = "tcp"
 
 然后 `systemctl restart easytier@forward`，并在 `ufw` 和云安全组放行 `8080/tcp`。`dst_addr` 必须是虚拟网 IPv4:端口，不能写公网 IP 或域名。
 
-## 二进制来源
+## 下载源与离线安装
 
-`install.sh` 通过 GitHub API 获取 release：不传 `--version` 时默认使用官方 `main` 分支的 nightly 构建（当前资产如 `easytier-linux-x86_64-v2.7.1.zip`）；如需固定稳定版本（例如中继与客户端版本一致），使用：
+安装时选择下载源（交互选择，或用 `--source` 指定）：
+
+| `--source` | 来源 | 说明 |
+| --- | --- | --- |
+| `github` | 官方源 | GitHub 官方仓库，版本最全 |
+| `self` | 自用源 | 作者备份仓库，官方源网络不通时可尝试 |
+| `proxy` | 加速源 | 通过 GH-Proxy 访问官方仓库，下载慢时可尝试 |
+
+`proxy` 源仍以官方仓库为内容来源，脚本按[官方文档](https://gh-proxy.com/docs/github-accelerator)把原始 GitHub 资源地址（包括 API 与 release 资产）完整拼在代理前缀后。
+
+```bash
+sudo bash /tmp/easytier-install.sh install --source self
+sudo bash /tmp/easytier-install.sh install --source proxy
+sudo bash /tmp/easytier-install.sh update --source github
+```
+
+不传 `--version` 时取所选源 API 返回的最新 release；固定版本（例如中继与客户端版本一致）用 `--version`：
 
 ```bash
 sudo bash /tmp/easytier-install.sh install --version v2.6.4
 sudo bash /tmp/easytier-install.sh update --version v2.6.4
 ```
 
-遇到 GitHub API 限流时可传 `--token <GitHub token>`。
+遇到 API 限流时可传 `--token <token>`。
+
+可以先只下载安装包，之后再设置配置并用本地包安装（跳过联网下载）：
+
+```bash
+# 只下载，不安装、不改动系统；默认保存到当前目录，可用 --output 指定目录
+sudo bash /tmp/easytier-install.sh download --source self --output /tmp/easytier-pkg
+sudo bash /tmp/easytier-install.sh download --source proxy --output /tmp/easytier-pkg
+
+# 之后安装：会照常引导填写网络名、模式等配置，但不再联网下载
+sudo bash /tmp/easytier-install.sh install --local-file /tmp/easytier-pkg/easytier-linux-x86_64-v2.6.4.zip
+```
+
+`--local-file` 也适用于 `update`（只替换二进制，配置保持不变）。本地包必须是与本机架构匹配的官方 zip。
 
 ## 许可证
 

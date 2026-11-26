@@ -1,15 +1,16 @@
 #!/bin/bash
-# EasyTier Linux 安装脚本（三种模式定制版）
-# 软件源固定为 GitHub 官方 Releases，不使用第三方镜像
+# EasyTier Linux 安装脚本（五种模式定制版）
+# 下载源可选：GitHub 官方 / 作者自用仓库 / GH-Proxy 加速
 
 RED_COLOR='\e[1;31m'
 GREEN_COLOR='\e[1;32m'
 YELLOW_COLOR='\e[1;33m'
 RES='\e[0m'
 
-# ===== 软件源：GitHub 官方仓库 =====
-REPO_BASE="https://github.com/EasyTier/EasyTier"
-API_BASE="https://api.github.com/repos/EasyTier/EasyTier"
+REPO_BASE=""
+API_BASE=""
+SOURCE_NAME=""
+PROXY_PREFIX=""
 
 TMP_DIR=""
 BACKUP_DIR=""
@@ -20,6 +21,60 @@ die() {
   exit 1
 }
 
+SET_SOURCE() {
+  case "$SOURCE" in
+    github)
+      REPO_BASE="https://github.com/EasyTier/EasyTier"
+      API_BASE="https://api.github.com/repos/EasyTier/EasyTier"
+      SOURCE_NAME="GitHub 官方源"
+      PROXY_PREFIX=""
+      ;;
+    self)
+      REPO_BASE="https://git.rao.jx.cn/hongyan/EasyTier"
+      API_BASE="https://git.rao.jx.cn/api/v1/repos/hongyan/EasyTier"
+      SOURCE_NAME="作者自用仓库源"
+      PROXY_PREFIX=""
+      ;;
+    proxy)
+      # 按官方文档：把原始 GitHub URL（含 API）完整拼在代理前缀后
+      PROXY_PREFIX="https://gh-proxy.org/"
+      REPO_BASE="${PROXY_PREFIX}https://github.com/EasyTier/EasyTier"
+      API_BASE="${PROXY_PREFIX}https://api.github.com/repos/EasyTier/EasyTier"
+      SOURCE_NAME="GH-Proxy 加速源"
+      ;;
+    *) die "--source 只能是 github（官方源）、self（自用源）或 proxy（加速源）" ;;
+  esac
+}
+
+ENSURE_SOURCE() {
+  if [ -n "$SOURCE" ]; then
+    SET_SOURCE
+    return
+  fi
+  # 本地包安装不需要联网，不询问下载源
+  [ -n "$LOCAL_FILE" ] && return
+
+  if [ -t 0 ]; then
+    echo -e "\r\n${GREEN_COLOR}选择安装包下载源${RES}"
+    echo "  1) 官方源 — 官方仓库，版本最全"
+    echo "  2) 自用源 — 作者备份仓库，官方源网络不通时可尝试"
+    echo "  3) 加速源 — 走代理访问官方仓库，下载慢时可尝试"
+    while true; do
+      read -r -p "请输入 1-3: " choice
+      case "$choice" in
+        1 | github) SOURCE="github"; break ;;
+        2 | self) SOURCE="self"; break ;;
+        3 | proxy) SOURCE="proxy"; break ;;
+        *) echo "请只输入 1 到 3" ;;
+      esac
+    done
+  else
+    SOURCE="github"
+    echo -e "${YELLOW_COLOR}未指定下载源，非交互环境默认使用官方源${RES}"
+  fi
+  SET_SOURCE
+}
+
 cleanup() {
   [ -n "$TMP_DIR" ] && rm -rf "$TMP_DIR"
   [ -n "$BACKUP_DIR" ] && rm -rf "$BACKUP_DIR"
@@ -28,12 +83,13 @@ cleanup() {
 trap cleanup EXIT
 
 HELP() {
-  echo -e "\r\n${GREEN_COLOR}EasyTier 安装脚本（Linux / 官方源定制版）${RES}\r\n"
+  echo -e "\r\n${GREEN_COLOR}EasyTier 安装脚本（Linux / 多模式定制版）${RES}\r\n"
   echo "用法: ./install.sh [命令] [选项] [安装路径]"
   echo
   echo "命令:"
   echo "  install    安装 EasyTier（引导选择: 中继 / 客户端 / 混合 / 端口转发 / 单向客户端）"
-  echo "  update     从 GitHub 官方 Releases 更新"
+  echo "  download   只下载安装包到本地，不安装"
+  echo "  update     从所选下载源更新"
   echo "  uninstall  一键卸载（独立命令，不经过安装流程）"
   echo "  help       显示帮助"
   echo
@@ -46,14 +102,17 @@ HELP() {
   echo
   echo "选项（不提供时全部交互式输入，没有默认值）:"
   echo "  --mode relay|client|hybrid|forward|oneway   安装模式"
-  echo "  --version TAG                指定 release 标签（默认使用官方 main 分支的 nightly 构建）"
+  echo "  --source github|self|proxy   下载源：github=官方源，self=自用源，proxy=加速源"
+  echo "  --local-file FILE            用本地已下载的安装包安装（跳过联网下载）"
+  echo "  --output DIR                 download 命令的保存目录（默认当前目录）"
+  echo "  --version TAG                指定 release 标签（默认取所选源的最新 release）"
   echo "  --network-name NAME          网络名"
   echo "  --network-secret SECRET      网络密钥（客户端/混合/端口转发/单向客户端）"
   echo "  --relay-host HOST            要连接的中继域名/IP（客户端/混合/端口转发/单向客户端）"
   echo "  --relay-port PORT            中继/监听端口，TCP+UDP 同端口"
   echo "  --ipv4 IP                    使用静态虚拟 IP（客户端/混合/端口转发/单向客户端）"
   echo "  --dhcp                       使用 DHCP 分配虚拟 IP（客户端/混合/端口转发/单向客户端）"
-  echo "  --token TOKEN                GitHub token（可选，用于 API 限流）"
+  echo "  --token TOKEN                token（可选，用于 API 限流；代理源也会透传）"
   echo "  --skip-folder-verify         安装目录非空时也继续"
   echo "  --skip-folder-fix            不自动在安装路径后追加 /easytier"
   echo "  --remove-user                卸载时删除 easytier 系统用户"
@@ -65,10 +124,13 @@ HELP() {
   echo "  ./install.sh install --mode hybrid --version v2.6.4"
   echo "  ./install.sh install --mode forward"
   echo "  ./install.sh install --mode oneway"
+  echo "  ./install.sh download --source self"
+  echo "  ./install.sh download --source proxy --output /tmp/easytier-pkg"
+  echo "  ./install.sh install --local-file ./easytier-linux-x86_64-v2.6.4.zip"
   echo "  ./install.sh update --version v2.6.4"
   echo "  ./install.sh uninstall"
   echo
-  echo "软件源: ${REPO_BASE}/releases"
+  echo "下载源: 官方 GitHub 源 / 作者自用仓库源 / GH-Proxy 加速源（安装时选择，或用 --source 指定）"
 }
 
 if [ $# -eq 0 ] || [ "$1" = "help" ] || [ "$1" = "-h" ] || [ "$1" = "--help" ]; then
@@ -93,6 +155,11 @@ NODE_HOSTNAME=""
 MACHINE_ID=""
 DEV_NAME="tun0"
 TOKEN=""
+SOURCE=""
+SOURCE_SET=false
+LOCAL_FILE=""
+DOWNLOAD_DIR=""
+DOWNLOAD_ONLY=false
 SKIP_FOLDER_VERIFY=false
 SKIP_FOLDER_FIX=false
 REMOVE_USER=""
@@ -106,11 +173,20 @@ fi
 while [ $# -gt 0 ]; do
   case "$1" in
     --mode)
-      [ -n "${2:-}" ] || die "--mode 需要参数: relay、client、hybrid 或 forward"
+      [ -n "${2:-}" ] || die "--mode 需要参数: relay、client、hybrid、forward 或 oneway"
       MODE="$2"; shift ;;
     --version)
       [ -n "${2:-}" ] || die "--version 需要参数"
       VERSION="$2"; shift ;;
+    --source)
+      [ -n "${2:-}" ] || die "--source 需要参数: github、self 或 proxy"
+      SOURCE="$2"; SOURCE_SET=true; shift ;;
+    --local-file)
+      [ -n "${2:-}" ] || die "--local-file 需要参数（本地 zip 路径）"
+      LOCAL_FILE="$2"; shift ;;
+    --output)
+      [ -n "${2:-}" ] || die "--output 需要参数（下载目录）"
+      DOWNLOAD_DIR="$2"; shift ;;
     --network-name)
       [ -n "${2:-}" ] || die "--network-name 需要参数"
       NETWORK_NAME="$2"; shift ;;
@@ -139,6 +215,8 @@ while [ $# -gt 0 ]; do
   shift
 done
 
+if [ "$SOURCE_SET" = true ]; then SET_SOURCE; fi
+
 [ -z "$INSTALL_PATH" ] && INSTALL_PATH="/opt/easytier"
 [[ "$INSTALL_PATH" == */ ]] && INSTALL_PATH="${INSTALL_PATH%/}"
 if ! $SKIP_FOLDER_FIX && [[ "$INSTALL_PATH" != */easytier ]]; then
@@ -153,18 +231,20 @@ if [ -n "$TOKEN" ]; then
 fi
 
 [ "$(uname -s)" = "Linux" ] || die "本脚本仅支持 Linux 部署"
-for cmd in curl unzip; do
-  command -v "$cmd" >/dev/null 2>&1 || die "缺少依赖: $cmd"
-done
+command -v curl >/dev/null 2>&1 || die "缺少依赖: curl"
 
-if command -v systemctl >/dev/null 2>&1; then
-  INIT_SYSTEM="systemd"
-elif command -v rc-service >/dev/null 2>&1; then
-  INIT_SYSTEM="openrc"
-else
-  die "未找到 systemd 或 OpenRC，无法确定服务管理方式"
+# 只有安装/更新/卸载才需要解压、服务管理和 root 权限；download 只下载，不要求这些
+if [ "$COMMAND" != "download" ]; then
+  command -v unzip >/dev/null 2>&1 || die "缺少依赖: unzip"
+  if command -v systemctl >/dev/null 2>&1; then
+    INIT_SYSTEM="systemd"
+  elif command -v rc-service >/dev/null 2>&1; then
+    INIT_SYSTEM="openrc"
+  else
+    die "未找到 systemd 或 OpenRC，无法确定服务管理方式"
+  fi
+  [ "$(id -u)" = "0" ] || die "请以 root 身份运行本脚本"
 fi
-[ "$(id -u)" = "0" ] || die "请以 root 身份运行本脚本"
 
 if command -v arch >/dev/null 2>&1; then
   platform=$(arch)
@@ -212,13 +292,15 @@ ask_required() {
   printf '%s' "$answer"
 }
 
-# 从 GitHub 官方 API 获取 release tag 与资产地址
-# 不指定 --version 时取 API 第一个 release（官方 main 分支的 nightly 构建）
+# 从所选源的 API 获取 release tag 与资产地址，并下载 zip 到 $TMP_DIR/release.zip
+# 不指定 --version 时取 API 第一个 release（通常是最新构建）
 FETCH_RELEASE() {
   local response tags
+  TMP_DIR=$(mktemp -d /tmp/easytier-install-XXXXXX)
+
   if [ -n "$VERSION" ]; then
     response=$(curl -fsSL "${CURL_AUTH[@]}" "${API_BASE}/releases/tags/${VERSION}") \
-      || die "无法从 GitHub 官方仓库获取版本 ${VERSION}，请确认 tag 存在"
+      || die "无法从${SOURCE_NAME}获取版本 ${VERSION}，请确认 tag 存在"
     TAG="$VERSION"
   else
     response=$(curl -fsSL "${CURL_AUTH[@]}" "${API_BASE}/releases") \
@@ -226,7 +308,7 @@ FETCH_RELEASE() {
     tags=$(printf '%s' "$response" | grep -o '"tag_name"[[:space:]]*:[[:space:]]*"[^"]*"' \
       | sed -E 's/.*"([^"]+)"$/\1/')
     TAG=$(printf '%s\n' "$tags" | head -n 1)
-    [ -n "$TAG" ] || die "GitHub 官方仓库 ${REPO_BASE}/releases 没有可用 Release"
+    [ -n "$TAG" ] || die "${SOURCE_NAME} ${REPO_BASE}/releases 没有可用 Release"
   fi
 
   ASSET_URL=$(printf '%s' "$response" \
@@ -239,22 +321,72 @@ FETCH_RELEASE() {
     else
       die "无法从 ${API_BASE}/releases 找到 easytier-linux-${ARCH}-*.zip 资产"
     fi
+  elif [ -n "$PROXY_PREFIX" ] && [[ "$ASSET_URL" == https://github.com/* ]]; then
+    # API 返回的是原始 GitHub 地址，按 gh-proxy 文档拼接代理前缀
+    ASSET_URL="${PROXY_PREFIX}${ASSET_URL}"
   fi
 
+  echo -e "${GREEN_COLOR}下载源: ${SOURCE_NAME}${RES}"
   echo -e "${GREEN_COLOR}版本: ${TAG}${RES}"
   echo -e "${GREEN_COLOR}下载地址: ${ASSET_URL}${RES}"
 
-  TMP_DIR=$(mktemp -d /tmp/easytier-install-XXXXXX)
   curl -fL "${CURL_AUTH[@]}" "$ASSET_URL" -o "$TMP_DIR/release.zip" $CURL_BAR \
     || die "下载失败，请检查 ${REPO_BASE}/releases 中 ${TAG} 对应的 easytier-linux-${ARCH}-*.zip 资产"
-  unzip -q -o "$TMP_DIR/release.zip" -d "$TMP_DIR" || die "解压失败: $ASSET_URL"
+}
+
+# 解压 release.zip 并定位二进制目录
+EXTRACT_RELEASE() {
+  [ -f "$TMP_DIR/release.zip" ] || die "找不到安装包"
+  unzip -q -o "$TMP_DIR/release.zip" -d "$TMP_DIR" || die "解压失败: $TMP_DIR/release.zip"
 
   SRC_DIR="$TMP_DIR"
   for d in "$TMP_DIR"/easytier-linux-*; do
     if [ -d "$d" ]; then SRC_DIR="$d"; break; fi
   done
   [ -f "$SRC_DIR/easytier-core" ] && [ -f "$SRC_DIR/easytier-cli" ] \
-    || die "压缩包中缺少 easytier-core / easytier-cli"
+    || die "安装包中缺少 easytier-core / easytier-cli"
+}
+
+# 使用本地已下载的安装包，跳过联网
+USE_LOCAL_FILE() {
+  [ -f "$LOCAL_FILE" ] || die "本地安装包不存在: $LOCAL_FILE"
+  TMP_DIR=$(mktemp -d /tmp/easytier-install-XXXXXX)
+  cp -f "$LOCAL_FILE" "$TMP_DIR/release.zip" || die "复制本地安装包失败"
+  local name
+  name=$(basename "$LOCAL_FILE")
+  TAG=$(printf '%s' "$name" | grep -oE 'v[0-9]+(\.[0-9]+)*' | head -n 1)
+  TAG=${TAG:-local}
+  echo -e "${GREEN_COLOR}使用本地安装包: ${name}（版本: ${TAG}）${RES}"
+  EXTRACT_RELEASE
+}
+
+# 统一入口：本地包优先，否则按所选源联网下载
+PREPARE_BINARY() {
+  ENSURE_SOURCE
+  if [ -n "$LOCAL_FILE" ]; then
+    USE_LOCAL_FILE
+  else
+    FETCH_RELEASE
+    EXTRACT_RELEASE
+  fi
+}
+
+# 只下载安装包，不安装、不改动系统
+DOWNLOAD() {
+  [ -n "$LOCAL_FILE" ] && die "download 命令不能与 --local-file 同时使用"
+  DOWNLOAD_ONLY=true
+  ENSURE_SOURCE
+  FETCH_RELEASE
+
+  local dir="${DOWNLOAD_DIR:-.}"
+  mkdir -p "$dir" || die "无法创建下载目录: $dir"
+  local file="${ASSET_URL##*/}"
+  file="${file%%\?*}"
+  cp -f "$TMP_DIR/release.zip" "$dir/$file" || die "保存安装包失败: $dir/$file"
+
+  echo -e "\r\n${GREEN_COLOR}安装包已保存: ${dir}/${file}${RES}"
+  echo "之后可用本地包安装（会再引导填写配置）："
+  echo "  ./install.sh install --local-file \"${dir}/${file}\""
 }
 
 CHECK() {
@@ -668,7 +800,7 @@ START_SERVICE() {
 INSTALL() {
   CHECK
   COLLECT_INPUT
-  FETCH_RELEASE
+  PREPARE_BINARY
 
   cp -f "$SRC_DIR/easytier-core" "$SRC_DIR/easytier-cli" "$INSTALL_PATH/"
   SETUP_USER_AND_PERMISSIONS
@@ -820,7 +952,7 @@ UPDATE() {
   local old_mode=""
   [ -f "$state_file" ] && old_mode=$(grep '^MODE=' "$state_file" | head -n 1 | cut -d= -f2)
 
-  FETCH_RELEASE
+  PREPARE_BINARY
 
   ACTIVE_SERVICES=()
   if [ "$INIT_SYSTEM" = "systemd" ]; then
@@ -868,7 +1000,8 @@ UPDATE() {
 
 case "$COMMAND" in
   install) INSTALL ;;
+  download) DOWNLOAD ;;
   update) UPDATE ;;
   uninstall) UNINSTALL ;;
-  *) die "未知命令: $COMMAND（可用: install, update, uninstall, help）" ;;
+  *) die "未知命令: $COMMAND（可用: install, download, update, uninstall, help）" ;;
 esac

@@ -280,14 +280,7 @@ COLLECT_INPUT() {
   esac
 
   NETWORK_NAME=${NETWORK_NAME:-$(ask_required "网络名称")}
-  RELAY_PORT=${RELAY_PORT:-$(ask_required "端口（TCP/UDP 同端口）")}
   validate_value "$NETWORK_NAME" "网络名称"
-  case "$RELAY_PORT" in
-    '' | *[!0-9]*) die "端口必须是数字" ;;
-  esac
-  if [ "$RELAY_PORT" -lt 1 ] || [ "$RELAY_PORT" -gt 65535 ]; then
-    die "端口必须在 1-65535 之间"
-  fi
 
   if [ "$MODE" = "relay" ]; then
     # 中继不加入虚拟网络，不需要密钥、中继地址和虚拟 IP
@@ -296,9 +289,11 @@ COLLECT_INPUT() {
     IPV4=""
     DHCP_MODE=""
     CONFIG_NAME="default"
+    RELAY_PORT=${RELAY_PORT:-$(ask_required "端口（TCP/UDP 同端口）")}
   else
     NETWORK_SECRET=${NETWORK_SECRET:-$(ask_required "网络密钥（建议 openssl rand -base64 16 生成）")}
     RELAY_HOST=${RELAY_HOST:-$(ask_required "中继节点地址（域名或公网 IP）")}
+    RELAY_PORT=${RELAY_PORT:-$(ask_required "端口（TCP/UDP 同端口）")}
     validate_value "$NETWORK_SECRET" "网络密钥"
     validate_value "$RELAY_HOST" "中继地址"
 
@@ -336,6 +331,13 @@ COLLECT_INPUT() {
     else
       CONFIG_NAME="client"
     fi
+  fi
+
+  case "$RELAY_PORT" in
+    '' | *[!0-9]*) die "端口必须是数字" ;;
+  esac
+  if [ "$RELAY_PORT" -lt 1 ] || [ "$RELAY_PORT" -gt 65535 ]; then
+    die "端口必须在 1-65535 之间"
   fi
 
   # 实例名、hostname、machine_id、TUN 设备名均按模式自动生成

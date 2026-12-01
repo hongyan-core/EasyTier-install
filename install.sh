@@ -626,7 +626,7 @@ machine_id = "$MACHINE_ID"
 $IP_LINES
 listeners = []
 exit_nodes = []
-rpc_portal = ""
+rpc_portal = "127.0.0.1:15888"
 
 [network_identity]
 network_name = "$NETWORK_NAME"
@@ -639,6 +639,12 @@ uri = "tcp://${RELAY_HOST}:${RELAY_PORT}"
 uri = "udp://${RELAY_HOST}:${RELAY_PORT}"
 
 [flags]
+no_tun = false
+enable_encryption = true
+enable_ipv6 = true
+default_protocol = "tcp"
+mtu = 1380
+latency_first = false
 disable_p2p = false
 dev_name = "$DEV_NAME"
 EOF
@@ -655,7 +661,7 @@ listeners = [
     "udp://0.0.0.0:${RELAY_PORT}",
 ]
 exit_nodes = []
-rpc_portal = ""
+rpc_portal = "127.0.0.1:15888"
 
 [network_identity]
 network_name = "$NETWORK_NAME"
@@ -669,6 +675,11 @@ uri = "udp://${RELAY_HOST}:${RELAY_PORT}"
 
 [flags]
 no_tun = false
+enable_encryption = true
+enable_ipv6 = true
+default_protocol = "tcp"
+mtu = 1380
+latency_first = false
 relay_network_whitelist = "$NETWORK_NAME"
 disable_p2p = false
 dev_name = "$DEV_NAME"

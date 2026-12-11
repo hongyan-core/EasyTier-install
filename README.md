@@ -33,7 +33,8 @@
 - 所有模式：选择模式、输入网络名、端口；设备名称可选填，直接回车用本机名称。
 - 客户端 / 混合 / 端口转发 / 单向客户端：再输入网络密钥、中继节点地址，并选择 DHCP 或静态 IP（选静态 IP 时再填虚拟 IP）。no_tun 节点自身也需要虚拟 IP，否则无法稳定学习到转发目标的路由。
 - 端口转发和单向客户端的具体 `[[port_forward]]` 规则不在安装时录入，安装完成时会打印配置模板，按需追加到 `forward.conf` / `oneway.conf` 后重启服务。单向客户端默认不监听端口，只能被虚拟网访问；要主动访问别人必须配置 `[[port_forward]]`。
-- 如果 `forward` 节点就部署在中继服务器本机，必须删除 `forward.conf` 中的两段 `[[peer]]`（或改成另一台中继的地址），否则会连接自己并报 `peer id conflict, are you connecting to yourself?`。
+- 如果 `forward` 节点就部署在中继服务器本机，必须删除 `forward.conf` 中的 `[[peer]]`（或改成另一台中继的地址），否则会连接自己并报 `peer id conflict, are you connecting to yourself?`。
+- 脚本生成的 `[[peer]]` 只使用 TCP 连接中继，不写 UDP peer。对称 NAT 环境下 UDP 映射通常十几秒就超时，会出现连接反复断开重连、节点在别的终端显示不在线的问题；TCP 连接的 NAT 映射超时长得多且有保活，更稳定。节点之间的 P2P 打洞不受影响。
 
 实例名、machine_id、TUN 设备名由脚本按模式自动生成。设备名称（hostname）在交互安装时可自定义：直接回车使用本机系统名称，也可以输入自己的名字；自动化安装用 `--hostname` 指定。同一网络内建议不要重名。
 

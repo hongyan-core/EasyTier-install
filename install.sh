@@ -584,9 +584,6 @@ network_secret = "$NETWORK_SECRET"
 [[peer]]
 uri = "tcp://${RELAY_HOST}:${RELAY_PORT}"
 
-[[peer]]
-uri = "udp://${RELAY_HOST}:${RELAY_PORT}"
-
 [flags]
 no_tun = true
 relay_network_whitelist = "$NETWORK_NAME"
@@ -610,9 +607,6 @@ network_secret = "$NETWORK_SECRET"
 [[peer]]
 uri = "tcp://${RELAY_HOST}:${RELAY_PORT}"
 
-[[peer]]
-uri = "udp://${RELAY_HOST}:${RELAY_PORT}"
-
 [flags]
 no_tun = true
 EOF
@@ -634,9 +628,6 @@ network_secret = "$NETWORK_SECRET"
 
 [[peer]]
 uri = "tcp://${RELAY_HOST}:${RELAY_PORT}"
-
-[[peer]]
-uri = "udp://${RELAY_HOST}:${RELAY_PORT}"
 
 [flags]
 no_tun = false
@@ -669,9 +660,6 @@ network_secret = "$NETWORK_SECRET"
 
 [[peer]]
 uri = "tcp://${RELAY_HOST}:${RELAY_PORT}"
-
-[[peer]]
-uri = "udp://${RELAY_HOST}:${RELAY_PORT}"
 
 [flags]
 no_tun = false

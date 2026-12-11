@@ -1,0 +1,371 @@
+Xshell 8 (Build 0120)
+Copyright (c) 2026 NetSarang Computer, Inc. All rights reserved.
+
+Type `help' to learn how to use Xshell prompt.
+[C:\~]$ 
+
+Host 'net.rao.jx.cn' resolved to 47.83.163.84.
+Connecting to 47.83.163.84:30021...
+Connection established.
+To escape to local shell, press 'Ctrl+Alt+]'.
+
+Linux cloudyun1 6.1.0-49-cloud-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.1.174-1 (2026-05-26) x86_64
+
+The programs included with the Debian GNU/Linux system are free software;
+the exact distribution terms f192.168.199.or each program are described in the
+individual files in /usr/share/doc/*/copyright.
+
+Debian GNU/Linux comes with ABSOLUTELY NO WARRANTY, to the extent
+permitted by applicable law.
+You have new mail.
+Last login: Sun Dec  6 14:13:39 2026 from 127.0.0.1
+root@cloudyun1:~# systemctl list-units 'easytier@*' --all
+  UNIT                    LOAD   ACTIVE SUB     DESCRIPTION              
+  easytier@client.service loaded active running EasyTier Service (client)
+
+LOAD   = Reflects whether the unit definition was properly loaded.
+ACTIVE = The high-level unit activation state, i.e. generalization of SUB.
+SUB    = The low-level unit activation state, values depend on unit type.
+1 loaded units listed.
+To show all installed unit files use 'systemctl list-unit-files'.
+root@cloudyun1:~# systemctl status easytier@client
+�� easytier@client.service - EasyTier Service (client)
+     Loaded: loaded (/etc/systemd/system/easytier@.service; enabled; preset: enabled)
+    Drop-In: /etc/systemd/system/easytier@.service.d
+             ����override.conf
+     Active: active (running) since Fri 2026-12-11 17:18:02 CST; 5h 39min left
+   Main PID: 573 (easytier-core)
+      Tasks: 10 (limit: 4649)
+     Memory: 75.8M
+        CPU: 15.634s
+     CGroup: /system.slice/system-easytier.slice/easytier@client.service
+             ����573 /opt/easytier/easytier-core -c /opt/easytier/config/client.conf
+
+Dec 11 10:53:31 cloudyun1 easytier-core[573]: 2026-12-11T02:53:31.590Z INFO  CORE::INSTANCE::CONNECTION: [5960c83>
+Dec 11 10:53:47 cloudyun1 easytier-core[573]: 2026-12-11T02:53:47.597Z INFO  CORE::INSTANCE::CONNECTION: [5960c83>
+Dec 11 10:53:48 cloudyun1 easytier-core[573]: 2026-12-11T02:53:48.509Z INFO  CORE::INSTANCE::CONNECTION: [5960c83>
+Dec 11 10:53:48 cloudyun1 easytier-core[573]: 2026-12-11T02:53:48.580Z INFO  CORE::INSTANCE::CONNECTION: [5960c83>
+Dec 11 10:54:04 cloudyun1 easytier-core[573]: 2026-12-11T02:54:04.587Z INFO  CORE::INSTANCE::CONNECTION: [5960c83>
+Dec 11 10:54:05 cloudyun1 easytier-core[573]: 2026-12-11T02:54:05.507Z INFO  CORE::INSTANCE::CONNECTION: [5960c83>
+Dec 11 10:54:05 cloudyun1 easytier-core[573]: 2026-12-11T02:54:05.582Z INFO  CORE::INSTANCE::CONNECTION: [5960c83>
+Dec 11 10:54:21 cloudyun1 easytier-core[573]: 2026-12-11T02:54:21.589Z INFO  CORE::INSTANCE::CONNECTION: [5960c83>
+Dec 11 10:54:22 cloudyun1 easytier-core[573]: 2026-12-11T02:54:22.506Z INFO  CORE::INSTANCE::CONNECTION: [5960c83>
+Dec 11 10:54:22 cloudyun1 easytier-core[573]: 2026-12-11T02:54:22.577Z INFO  CORE::INSTANCE::CONNECTION: [5960c83>
+ ESCOC
+
+
+e; enabled; preset: enabled)
+
+
+02 CST; 5h 39min left
+
+
+
+
+@client.service
+sytier/config/client.conf
+
+02:53:31.590Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] new peer connection added >
+02:53:47.597Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] peer connection removed co>
+02:53:48.509Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] connecting to peer dst=udp>
+02:53:48.580Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] new peer connection added >
+02:54:04.587Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] peer connection removed co>
+02:54:05.507Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] connecting to peer dst=udp>
+02:54:05.582Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] new peer connection added >
+02:54:21.589Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] peer connection removed co>
+02:54:22.506Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] connecting to peer dst=udp>
+02:54:22.577Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] new peer connection added >
+ ESCOC
+
+
+
+
+
+
+
+
+
+
+
+
+
+-280c-4f66-a046-053e78e2f615] new peer connection added conn_info=PeerConnInfo { my_peer_id: 3585255059, dst_peer>
+-280c-4f66-a046-053e78e2f615] peer connection removed conn_info=PeerConnInfo { my_peer_id: 3585255059, dst_peer_i>
+-280c-4f66-a046-053e78e2f615] connecting to peer dst=udp://net.rao.jx.cn:41410
+-280c-4f66-a046-053e78e2f615] new peer connection added conn_info=PeerConnInfo { my_peer_id: 3585255059, dst_peer>
+-280c-4f66-a046-053e78e2f615] peer connection removed conn_info=PeerConnInfo { my_peer_id: 3585255059, dst_peer_i>
+-280c-4f66-a046-053e78e2f615] connecting to peer dst=udp://net.rao.jx.cn:41410
+-280c-4f66-a046-053e78e2f615] new peer connection added conn_info=PeerConnInfo { my_peer_id: 3585255059, dst_peer>
+-280c-4f66-a046-053e78e2f615] peer connection removed conn_info=PeerConnInfo { my_peer_id: 3585255059, dst_peer_i>
+-280c-4f66-a046-053e78e2f615] connecting to peer dst=udp://net.rao.jx.cn:41410
+-280c-4f66-a046-053e78e2f615] new peer connection added conn_info=PeerConnInfo { my_peer_id: 3585255059, dst_peer>
+ ESCOC
+
+
+
+
+
+
+
+
+
+
+
+
+
+onn_info=PeerConnInfo { my_peer_id: 3585255059, dst_peer_id: 3245407997, tunnel_info: Some(TunnelInfo { tunnel_ty>
+n_info=PeerConnInfo { my_peer_id: 3585255059, dst_peer_id: 3245407997, tunnel_info: Some(TunnelInfo { tunnel_type>
+//net.rao.jx.cn:41410
+onn_info=PeerConnInfo { my_peer_id: 3585255059, dst_peer_id: 3245407997, tunnel_info: Some(TunnelInfo { tunnel_ty>
+n_info=PeerConnInfo { my_peer_id: 3585255059, dst_peer_id: 3245407997, tunnel_info: Some(TunnelInfo { tunnel_type>
+//net.rao.jx.cn:41410
+onn_info=PeerConnInfo { my_peer_id: 3585255059, dst_peer_id: 3245407997, tunnel_info: Some(TunnelInfo { tunnel_ty>
+n_info=PeerConnInfo { my_peer_id: 3585255059, dst_peer_id: 3245407997, tunnel_info: Some(TunnelInfo { tunnel_type>
+//net.rao.jx.cn:41410
+onn_info=PeerConnInfo { my_peer_id: 3585255059, dst_peer_id: 3245407997, tunnel_info: Some(TunnelInfo { tunnel_ty>
+ ESCOC
+
+
+
+
+
+
+
+
+
+
+
+
+
+id: 3245407997, tunnel_info: Some(TunnelInfo { tunnel_type: "udp", local_addr: Some(Url { url: "udp://172.23.24.1>
+: 3245407997, tunnel_info: Some(TunnelInfo { tunnel_type: "udp", local_addr: Some(Url { url: "udp://172.23.24.122>
+
+id: 3245407997, tunnel_info: Some(TunnelInfo { tunnel_type: "udp", local_addr: Some(Url { url: "udp://172.23.24.1>
+: 3245407997, tunnel_info: Some(TunnelInfo { tunnel_type: "udp", local_addr: Some(Url { url: "udp://172.23.24.122>
+
+id: 3245407997, tunnel_info: Some(TunnelInfo { tunnel_type: "udp", local_addr: Some(Url { url: "udp://172.23.24.1>
+: 3245407997, tunnel_info: Some(TunnelInfo { tunnel_type: "udp", local_addr: Some(Url { url: "udp://172.23.24.122>
+
+id: 3245407997, tunnel_info: Some(TunnelInfo { tunnel_type: "udp", local_addr: Some(Url { url: "udp://172.23.24.1>
+ ESCOC
+
+
+
+
+
+
+
+
+
+
+
+
+
+e: "udp", local_addr: Some(Url { url: "udp://172.23.24.122:57632" }), remote_addr: Some(Url { url: "udp://net.rao>
+ "udp", local_addr: Some(Url { url: "udp://172.23.24.122:57632" }), remote_addr: Some(Url { url: "udp://net.rao.j>
+
+e: "udp", local_addr: Some(Url { url: "udp://172.23.24.122:54591" }), remote_addr: Some(Url { url: "udp://net.rao>
+ "udp", local_addr: Some(Url { url: "udp://172.23.24.122:54591" }), remote_addr: Some(Url { url: "udp://net.rao.j>
+
+e: "udp", local_addr: Some(Url { url: "udp://172.23.24.122:51488" }), remote_addr: Some(Url { url: "udp://net.rao>
+ "udp", local_addr: Some(Url { url: "udp://172.23.24.122:51488" }), remote_addr: Some(Url { url: "udp://net.rao.j>
+
+e: "udp", local_addr: Some(Url { url: "udp://172.23.24.122:39701" }), remote_addr: Some(Url { url: "udp://net.rao>
+ ESCOC
+
+
+
+
+
+
+
+
+
+
+
+
+
+2:57632" }), remote_addr: Some(Url { url: "udp://net.rao.jx.cn:41410" }), resolved_remote_addr: Some(Url { url: ">
+57632" }), remote_addr: Some(Url { url: "udp://net.rao.jx.cn:41410" }), resolved_remote_addr: Some(Url { url: "ud>
+
+2:54591" }), remote_addr: Some(Url { url: "udp://net.rao.jx.cn:41410" }), resolved_remote_addr: Some(Url { url: ">
+54591" }), remote_addr: Some(Url { url: "udp://net.rao.jx.cn:41410" }), resolved_remote_addr: Some(Url { url: "ud>
+
+2:51488" }), remote_addr: Some(Url { url: "udp://net.rao.jx.cn:41410" }), resolved_remote_addr: Some(Url { url: ">
+51488" }), remote_addr: Some(Url { url: "udp://net.rao.jx.cn:41410" }), resolved_remote_addr: Some(Url { url: "ud>
+
+2:39701" }), remote_addr: Some(Url { url: "udp://net.rao.jx.cn:41410" }), resolved_remote_addr: Some(Url { url: ">
+ ESCOC
+
+
+
+
+
+
+
+
+
+
+
+
+
+jx.cn:41410" }), resolved_remote_addr: Some(Url { url: "udp://47.83.163.84:41410" }) }) }
+.cn:41410" }), resolved_remote_addr: Some(Url { url: "udp://47.83.163.84:41410" }) }) }
+
+jx.cn:41410" }), resolved_remote_addr: Some(Url { url: "udp://47.83.163.84:41410" }) }) }
+.cn:41410" }), resolved_remote_addr: Some(Url { url: "udp://47.83.163.84:41410" }) }) }
+
+jx.cn:41410" }), resolved_remote_addr: Some(Url { url: "udp://47.83.163.84:41410" }) }) }
+.cn:41410" }), resolved_remote_addr: Some(Url { url: "udp://47.83.163.84:41410" }) }) }
+
+jx.cn:41410" }), resolved_remote_addr: Some(Url { url: "udp://47.83.163.84:41410" }) }) }
+ ESCOC
+
+
+
+
+
+
+
+
+
+
+
+
+
+dp://47.83.163.84:41410" }) }) }
+://47.83.163.84:41410" }) }) }
+
+dp://47.83.163.84:41410" }) }) }
+://47.83.163.84:41410" }) }) }
+
+dp://47.83.163.84:41410" }) }) }
+://47.83.163.84:41410" }) }) }
+
+dp://47.83.163.84:41410" }) }) }
+ ESCOC
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+root@cloudyun1:~# journalctl -u easytier@client -n 100 --no-pager
+Dec 11 17:18:03 cloudyun1 easytier-core[573]: network_name = "hongyan-network"
+Dec 11 17:18:03 cloudyun1 easytier-core[573]: network_secret = "<redacted>"
+Dec 11 17:18:03 cloudyun1 easytier-core[573]: [[peer]]
+Dec 11 17:18:03 cloudyun1 easytier-core[573]: uri = "tcp://net.rao.jx.cn:41410"
+Dec 11 17:18:03 cloudyun1 easytier-core[573]: [[peer]]
+Dec 11 17:18:03 cloudyun1 easytier-core[573]: uri = "udp://net.rao.jx.cn:41410"
+Dec 11 17:18:03 cloudyun1 easytier-core[573]: [flags]
+Dec 11 17:18:03 cloudyun1 easytier-core[573]: default_protocol = "tcp"
+Dec 11 17:18:03 cloudyun1 easytier-core[573]: dev_name = "tun0"
+Dec 11 17:18:03 cloudyun1 easytier-core[573]: enable_encryption = true
+Dec 11 17:18:03 cloudyun1 easytier-core[573]: enable_ipv6 = true
+Dec 11 17:18:03 cloudyun1 easytier-core[573]: mtu = 1380
+Dec 11 17:18:03 cloudyun1 easytier-core[573]: latency_first = false
+Dec 11 17:18:03 cloudyun1 easytier-core[573]: no_tun = false
+Dec 11 17:18:03 cloudyun1 easytier-core[573]: disable_p2p = false
+Dec 11 17:18:03 cloudyun1 easytier-core[573]: -----------------------------------
+Dec 11 17:18:03 cloudyun1 easytier-core[573]: 2026-12-11T09:18:03.900Z INFO  CORE::INSTANCE: [5960c830-280c-4f66-a046-053e78e2f615] tun device ready dev="tun0"
+Dec 11 17:18:03 cloudyun1 easytier-core[573]: 2026-12-11T09:18:03.917Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] connecting to peer dst=udp://net.rao.jx.cn:41410
+Dec 11 17:18:03 cloudyun1 easytier-core[573]: 2026-12-11T09:18:03.918Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] connecting to peer dst=tcp://net.rao.jx.cn:41410
+Dec 11 17:18:03 cloudyun1 easytier-core[573]: 2026-12-11T09:18:03.990Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] new peer connection added conn_info=PeerConnInfo { my_peer_id: 3585255059, dst_peer_id: 3245407997, tunnel_info: Some(TunnelInfo { tunnel_type: "tcp", local_addr: Some(Url { url: "tcp://172.23.24.122:37937" }), remote_addr: Some(Url { url: "tcp://net.rao.jx.cn:41410" }), resolved_remote_addr: Some(Url { url: "tcp://47.83.163.84:41410" }) }) }
+Dec 11 17:18:03 cloudyun1 easytier-core[573]: 2026-12-11T09:18:03.990Z INFO  CORE::INSTANCE: [5960c830-280c-4f66-a046-053e78e2f615] new peer added peer_id=3245407997
+Dec 11 17:18:03 cloudyun1 easytier-core[573]: 2026-12-11T09:18:03.994Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] new peer connection added conn_info=PeerConnInfo { my_peer_id: 3585255059, dst_peer_id: 3245407997, tunnel_info: Some(TunnelInfo { tunnel_type: "udp", local_addr: Some(Url { url: "udp://172.23.24.122:44728" }), remote_addr: Some(Url { url: "udp://net.rao.jx.cn:41410" }), resolved_remote_addr: Some(Url { url: "udp://47.83.163.84:41410" }) }) }
+Dec 11 10:47:26 cloudyun1 easytier-core[573]: 2026-12-11T02:47:26.637Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] peer connection removed conn_info=PeerConnInfo { my_peer_id: 3585255059, dst_peer_id: 3245407997, tunnel_info: Some(TunnelInfo { tunnel_type: "udp", local_addr: Some(Url { url: "udp://172.23.24.122:44728" }), remote_addr: Some(Url { url: "udp://net.rao.jx.cn:41410" }), resolved_remote_addr: Some(Url { url: "udp://47.83.163.84:41410" }) }) }
+Dec 11 10:47:27 cloudyun1 easytier-core[573]: 2026-12-11T02:47:27.532Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] connecting to peer dst=udp://net.rao.jx.cn:41410
+Dec 11 10:47:27 cloudyun1 easytier-core[573]: 2026-12-11T02:47:27.601Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] new peer connection added conn_info=PeerConnInfo { my_peer_id: 3585255059, dst_peer_id: 3245407997, tunnel_info: Some(TunnelInfo { tunnel_type: "udp", local_addr: Some(Url { url: "udp://172.23.24.122:49825" }), remote_addr: Some(Url { url: "udp://net.rao.jx.cn:41410" }), resolved_remote_addr: Some(Url { url: "udp://47.83.163.84:41410" }) }) }
+Dec 11 10:47:43 cloudyun1 easytier-core[573]: 2026-12-11T02:47:43.608Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] peer connection removed conn_info=PeerConnInfo { my_peer_id: 3585255059, dst_peer_id: 3245407997, tunnel_info: Some(TunnelInfo { tunnel_type: "udp", local_addr: Some(Url { url: "udp://172.23.24.122:49825" }), remote_addr: Some(Url { url: "udp://net.rao.jx.cn:41410" }), resolved_remote_addr: Some(Url { url: "udp://47.83.163.84:41410" }) }) }
+Dec 11 10:47:44 cloudyun1 easytier-core[573]: 2026-12-11T02:47:44.521Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] connecting to peer dst=udp://net.rao.jx.cn:41410
+Dec 11 10:47:44 cloudyun1 easytier-core[573]: 2026-12-11T02:47:44.596Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] new peer connection added conn_info=PeerConnInfo { my_peer_id: 3585255059, dst_peer_id: 3245407997, tunnel_info: Some(TunnelInfo { tunnel_type: "udp", local_addr: Some(Url { url: "udp://172.23.24.122:38420" }), remote_addr: Some(Url { url: "udp://net.rao.jx.cn:41410" }), resolved_remote_addr: Some(Url { url: "udp://47.83.163.84:41410" }) }) }
+Dec 11 10:48:00 cloudyun1 easytier-core[573]: 2026-12-11T02:48:00.604Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] peer connection removed conn_info=PeerConnInfo { my_peer_id: 3585255059, dst_peer_id: 3245407997, tunnel_info: Some(TunnelInfo { tunnel_type: "udp", local_addr: Some(Url { url: "udp://172.23.24.122:38420" }), remote_addr: Some(Url { url: "udp://net.rao.jx.cn:41410" }), resolved_remote_addr: Some(Url { url: "udp://47.83.163.84:41410" }) }) }
+Dec 11 10:48:01 cloudyun1 easytier-core[573]: 2026-12-11T02:48:01.506Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] connecting to peer dst=udp://net.rao.jx.cn:41410
+Dec 11 10:48:01 cloudyun1 easytier-core[573]: 2026-12-11T02:48:01.579Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] new peer connection added conn_info=PeerConnInfo { my_peer_id: 3585255059, dst_peer_id: 3245407997, tunnel_info: Some(TunnelInfo { tunnel_type: "udp", local_addr: Some(Url { url: "udp://172.23.24.122:53909" }), remote_addr: Some(Url { url: "udp://net.rao.jx.cn:41410" }), resolved_remote_addr: Some(Url { url: "udp://47.83.163.84:41410" }) }) }
+Dec 11 10:48:17 cloudyun1 easytier-core[573]: 2026-12-11T02:48:17.586Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] peer connection removed conn_info=PeerConnInfo { my_peer_id: 3585255059, dst_peer_id: 3245407997, tunnel_info: Some(TunnelInfo { tunnel_type: "udp", local_addr: Some(Url { url: "udp://172.23.24.122:53909" }), remote_addr: Some(Url { url: "udp://net.rao.jx.cn:41410" }), resolved_remote_addr: Some(Url { url: "udp://47.83.163.84:41410" }) }) }
+Dec 11 10:48:18 cloudyun1 easytier-core[573]: 2026-12-11T02:48:18.507Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] connecting to peer dst=udp://net.rao.jx.cn:41410
+Dec 11 10:48:18 cloudyun1 easytier-core[573]: 2026-12-11T02:48:18.579Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] new peer connection added conn_info=PeerConnInfo { my_peer_id: 3585255059, dst_peer_id: 3245407997, tunnel_info: Some(TunnelInfo { tunnel_type: "udp", local_addr: Some(Url { url: "udp://172.23.24.122:39027" }), remote_addr: Some(Url { url: "udp://net.rao.jx.cn:41410" }), resolved_remote_addr: Some(Url { url: "udp://47.83.163.84:41410" }) }) }
+Dec 11 10:48:34 cloudyun1 easytier-core[573]: 2026-12-11T02:48:34.586Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] peer connection removed conn_info=PeerConnInfo { my_peer_id: 3585255059, dst_peer_id: 3245407997, tunnel_info: Some(TunnelInfo { tunnel_type: "udp", local_addr: Some(Url { url: "udp://172.23.24.122:39027" }), remote_addr: Some(Url { url: "udp://net.rao.jx.cn:41410" }), resolved_remote_addr: Some(Url { url: "udp://47.83.163.84:41410" }) }) }
+Dec 11 10:48:35 cloudyun1 easytier-core[573]: 2026-12-11T02:48:35.509Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] connecting to peer dst=udp://net.rao.jx.cn:41410
+Dec 11 10:48:35 cloudyun1 easytier-core[573]: 2026-12-11T02:48:35.581Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] new peer connection added conn_info=PeerConnInfo { my_peer_id: 3585255059, dst_peer_id: 3245407997, tunnel_info: Some(TunnelInfo { tunnel_type: "udp", local_addr: Some(Url { url: "udp://172.23.24.122:45033" }), remote_addr: Some(Url { url: "udp://net.rao.jx.cn:41410" }), resolved_remote_addr: Some(Url { url: "udp://47.83.163.84:41410" }) }) }
+Dec 11 10:48:51 cloudyun1 easytier-core[573]: 2026-12-11T02:48:51.590Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] peer connection removed conn_info=PeerConnInfo { my_peer_id: 3585255059, dst_peer_id: 3245407997, tunnel_info: Some(TunnelInfo { tunnel_type: "udp", local_addr: Some(Url { url: "udp://172.23.24.122:45033" }), remote_addr: Some(Url { url: "udp://net.rao.jx.cn:41410" }), resolved_remote_addr: Some(Url { url: "udp://47.83.163.84:41410" }) }) }
+Dec 11 10:48:52 cloudyun1 easytier-core[573]: 2026-12-11T02:48:52.509Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] connecting to peer dst=udp://net.rao.jx.cn:41410
+Dec 11 10:48:52 cloudyun1 easytier-core[573]: 2026-12-11T02:48:52.584Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] new peer connection added conn_info=PeerConnInfo { my_peer_id: 3585255059, dst_peer_id: 3245407997, tunnel_info: Some(TunnelInfo { tunnel_type: "udp", local_addr: Some(Url { url: "udp://172.23.24.122:35318" }), remote_addr: Some(Url { url: "udp://net.rao.jx.cn:41410" }), resolved_remote_addr: Some(Url { url: "udp://47.83.163.84:41410" }) }) }
+Dec 11 10:49:20 cloudyun1 easytier-core[573]: 2026-12-11T02:49:20.590Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] peer connection removed conn_info=PeerConnInfo { my_peer_id: 3585255059, dst_peer_id: 3245407997, tunnel_info: Some(TunnelInfo { tunnel_type: "udp", local_addr: Some(Url { url: "udp://172.23.24.122:35318" }), remote_addr: Some(Url { url: "udp://net.rao.jx.cn:41410" }), resolved_remote_addr: Some(Url { url: "udp://47.83.163.84:41410" }) }) }
+Dec 11 10:49:21 cloudyun1 easytier-core[573]: 2026-12-11T02:49:21.517Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] connecting to peer dst=udp://net.rao.jx.cn:41410
+Dec 11 10:49:21 cloudyun1 easytier-core[573]: 2026-12-11T02:49:21.591Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] new peer connection added conn_info=PeerConnInfo { my_peer_id: 3585255059, dst_peer_id: 3245407997, tunnel_info: Some(TunnelInfo { tunnel_type: "udp", local_addr: Some(Url { url: "udp://172.23.24.122:33331" }), remote_addr: Some(Url { url: "udp://net.rao.jx.cn:41410" }), resolved_remote_addr: Some(Url { url: "udp://47.83.163.84:41410" }) }) }
+Dec 11 10:49:37 cloudyun1 easytier-core[573]: 2026-12-11T02:49:37.598Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] peer connection removed conn_info=PeerConnInfo { my_peer_id: 3585255059, dst_peer_id: 3245407997, tunnel_info: Some(TunnelInfo { tunnel_type: "udp", local_addr: Some(Url { url: "udp://172.23.24.122:33331" }), remote_addr: Some(Url { url: "udp://net.rao.jx.cn:41410" }), resolved_remote_addr: Some(Url { url: "udp://47.83.163.84:41410" }) }) }
+Dec 11 10:49:38 cloudyun1 easytier-core[573]: 2026-12-11T02:49:38.522Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] connecting to peer dst=udp://net.rao.jx.cn:41410
+Dec 11 10:49:38 cloudyun1 easytier-core[573]: 2026-12-11T02:49:38.595Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] new peer connection added conn_info=PeerConnInfo { my_peer_id: 3585255059, dst_peer_id: 3245407997, tunnel_info: Some(TunnelInfo { tunnel_type: "udp", local_addr: Some(Url { url: "udp://172.23.24.122:49675" }), remote_addr: Some(Url { url: "udp://net.rao.jx.cn:41410" }), resolved_remote_addr: Some(Url { url: "udp://47.83.163.84:41410" }) }) }
+Dec 11 10:49:54 cloudyun1 easytier-core[573]: 2026-12-11T02:49:54.601Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] peer connection removed conn_info=PeerConnInfo { my_peer_id: 3585255059, dst_peer_id: 3245407997, tunnel_info: Some(TunnelInfo { tunnel_type: "udp", local_addr: Some(Url { url: "udp://172.23.24.122:49675" }), remote_addr: Some(Url { url: "udp://net.rao.jx.cn:41410" }), resolved_remote_addr: Some(Url { url: "udp://47.83.163.84:41410" }) }) }
+Dec 11 10:49:55 cloudyun1 easytier-core[573]: 2026-12-11T02:49:55.508Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] connecting to peer dst=udp://net.rao.jx.cn:41410
+Dec 11 10:49:55 cloudyun1 easytier-core[573]: 2026-12-11T02:49:55.583Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] new peer connection added conn_info=PeerConnInfo { my_peer_id: 3585255059, dst_peer_id: 3245407997, tunnel_info: Some(TunnelInfo { tunnel_type: "udp", local_addr: Some(Url { url: "udp://172.23.24.122:32964" }), remote_addr: Some(Url { url: "udp://net.rao.jx.cn:41410" }), resolved_remote_addr: Some(Url { url: "udp://47.83.163.84:41410" }) }) }
+Dec 11 10:50:11 cloudyun1 easytier-core[573]: 2026-12-11T02:50:11.590Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] peer connection removed conn_info=PeerConnInfo { my_peer_id: 3585255059, dst_peer_id: 3245407997, tunnel_info: Some(TunnelInfo { tunnel_type: "udp", local_addr: Some(Url { url: "udp://172.23.24.122:32964" }), remote_addr: Some(Url { url: "udp://net.rao.jx.cn:41410" }), resolved_remote_addr: Some(Url { url: "udp://47.83.163.84:41410" }) }) }
+Dec 11 10:50:12 cloudyun1 easytier-core[573]: 2026-12-11T02:50:12.506Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] connecting to peer dst=udp://net.rao.jx.cn:41410
+Dec 11 10:50:12 cloudyun1 easytier-core[573]: 2026-12-11T02:50:12.583Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] new peer connection added conn_info=PeerConnInfo { my_peer_id: 3585255059, dst_peer_id: 3245407997, tunnel_info: Some(TunnelInfo { tunnel_type: "udp", local_addr: Some(Url { url: "udp://172.23.24.122:44368" }), remote_addr: Some(Url { url: "udp://net.rao.jx.cn:41410" }), resolved_remote_addr: Some(Url { url: "udp://47.83.163.84:41410" }) }) }
+Dec 11 10:50:24 cloudyun1 easytier-core[573]: 2026-12-11T02:50:24.589Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] peer connection removed conn_info=PeerConnInfo { my_peer_id: 3585255059, dst_peer_id: 3245407997, tunnel_info: Some(TunnelInfo { tunnel_type: "udp", local_addr: Some(Url { url: "udp://172.23.24.122:44368" }), remote_addr: Some(Url { url: "udp://net.rao.jx.cn:41410" }), resolved_remote_addr: Some(Url { url: "udp://47.83.163.84:41410" }) }) }
+Dec 11 10:50:25 cloudyun1 easytier-core[573]: 2026-12-11T02:50:25.508Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] connecting to peer dst=udp://net.rao.jx.cn:41410
+Dec 11 10:50:25 cloudyun1 easytier-core[573]: 2026-12-11T02:50:25.583Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] new peer connection added conn_info=PeerConnInfo { my_peer_id: 3585255059, dst_peer_id: 3245407997, tunnel_info: Some(TunnelInfo { tunnel_type: "udp", local_addr: Some(Url { url: "udp://172.23.24.122:33884" }), remote_addr: Some(Url { url: "udp://net.rao.jx.cn:41410" }), resolved_remote_addr: Some(Url { url: "udp://47.83.163.84:41410" }) }) }
+Dec 11 10:50:41 cloudyun1 easytier-core[573]: 2026-12-11T02:50:41.589Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] peer connection removed conn_info=PeerConnInfo { my_peer_id: 3585255059, dst_peer_id: 3245407997, tunnel_info: Some(TunnelInfo { tunnel_type: "udp", local_addr: Some(Url { url: "udp://172.23.24.122:33884" }), remote_addr: Some(Url { url: "udp://net.rao.jx.cn:41410" }), resolved_remote_addr: Some(Url { url: "udp://47.83.163.84:41410" }) }) }
+Dec 11 10:50:42 cloudyun1 easytier-core[573]: 2026-12-11T02:50:42.510Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] connecting to peer dst=udp://net.rao.jx.cn:41410
+Dec 11 10:50:42 cloudyun1 easytier-core[573]: 2026-12-11T02:50:42.587Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] new peer connection added conn_info=PeerConnInfo { my_peer_id: 3585255059, dst_peer_id: 3245407997, tunnel_info: Some(TunnelInfo { tunnel_type: "udp", local_addr: Some(Url { url: "udp://172.23.24.122:49198" }), remote_addr: Some(Url { url: "udp://net.rao.jx.cn:41410" }), resolved_remote_addr: Some(Url { url: "udp://47.83.163.84:41410" }) }) }
+Dec 11 10:50:54 cloudyun1 easytier-core[573]: 2026-12-11T02:50:54.593Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] peer connection removed conn_info=PeerConnInfo { my_peer_id: 3585255059, dst_peer_id: 3245407997, tunnel_info: Some(TunnelInfo { tunnel_type: "udp", local_addr: Some(Url { url: "udp://172.23.24.122:49198" }), remote_addr: Some(Url { url: "udp://net.rao.jx.cn:41410" }), resolved_remote_addr: Some(Url { url: "udp://47.83.163.84:41410" }) }) }
+Dec 11 10:50:55 cloudyun1 easytier-core[573]: 2026-12-11T02:50:55.506Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] connecting to peer dst=udp://net.rao.jx.cn:41410
+Dec 11 10:50:55 cloudyun1 easytier-core[573]: 2026-12-11T02:50:55.580Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] new peer connection added conn_info=PeerConnInfo { my_peer_id: 3585255059, dst_peer_id: 3245407997, tunnel_info: Some(TunnelInfo { tunnel_type: "udp", local_addr: Some(Url { url: "udp://172.23.24.122:38646" }), remote_addr: Some(Url { url: "udp://net.rao.jx.cn:41410" }), resolved_remote_addr: Some(Url { url: "udp://47.83.163.84:41410" }) }) }
+Dec 11 10:51:11 cloudyun1 easytier-core[573]: 2026-12-11T02:51:11.588Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] peer connection removed conn_info=PeerConnInfo { my_peer_id: 3585255059, dst_peer_id: 3245407997, tunnel_info: Some(TunnelInfo { tunnel_type: "udp", local_addr: Some(Url { url: "udp://172.23.24.122:38646" }), remote_addr: Some(Url { url: "udp://net.rao.jx.cn:41410" }), resolved_remote_addr: Some(Url { url: "udp://47.83.163.84:41410" }) }) }
+Dec 11 10:51:12 cloudyun1 easytier-core[573]: 2026-12-11T02:51:12.508Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] connecting to peer dst=udp://net.rao.jx.cn:41410
+Dec 11 10:51:12 cloudyun1 easytier-core[573]: 2026-12-11T02:51:12.580Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] new peer connection added conn_info=PeerConnInfo { my_peer_id: 3585255059, dst_peer_id: 3245407997, tunnel_info: Some(TunnelInfo { tunnel_type: "udp", local_addr: Some(Url { url: "udp://172.23.24.122:48832" }), remote_addr: Some(Url { url: "udp://net.rao.jx.cn:41410" }), resolved_remote_addr: Some(Url { url: "udp://47.83.163.84:41410" }) }) }
+Dec 11 10:51:28 cloudyun1 easytier-core[573]: 2026-12-11T02:51:28.586Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] peer connection removed conn_info=PeerConnInfo { my_peer_id: 3585255059, dst_peer_id: 3245407997, tunnel_info: Some(TunnelInfo { tunnel_type: "udp", local_addr: Some(Url { url: "udp://172.23.24.122:48832" }), remote_addr: Some(Url { url: "udp://net.rao.jx.cn:41410" }), resolved_remote_addr: Some(Url { url: "udp://47.83.163.84:41410" }) }) }
+Dec 11 10:51:29 cloudyun1 easytier-core[573]: 2026-12-11T02:51:29.506Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] connecting to peer dst=udp://net.rao.jx.cn:41410
+Dec 11 10:51:29 cloudyun1 easytier-core[573]: 2026-12-11T02:51:29.582Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] new peer connection added conn_info=PeerConnInfo { my_peer_id: 3585255059, dst_peer_id: 3245407997, tunnel_info: Some(TunnelInfo { tunnel_type: "udp", local_addr: Some(Url { url: "udp://172.23.24.122:58287" }), remote_addr: Some(Url { url: "udp://net.rao.jx.cn:41410" }), resolved_remote_addr: Some(Url { url: "udp://47.83.163.84:41410" }) }) }
+Dec 11 10:51:45 cloudyun1 easytier-core[573]: 2026-12-11T02:51:45.589Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] peer connection removed conn_info=PeerConnInfo { my_peer_id: 3585255059, dst_peer_id: 3245407997, tunnel_info: Some(TunnelInfo { tunnel_type: "udp", local_addr: Some(Url { url: "udp://172.23.24.122:58287" }), remote_addr: Some(Url { url: "udp://net.rao.jx.cn:41410" }), resolved_remote_addr: Some(Url { url: "udp://47.83.163.84:41410" }) }) }
+Dec 11 10:51:46 cloudyun1 easytier-core[573]: 2026-12-11T02:51:46.511Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] connecting to peer dst=udp://net.rao.jx.cn:41410
+Dec 11 10:51:46 cloudyun1 easytier-core[573]: 2026-12-11T02:51:46.580Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] new peer connection added conn_info=PeerConnInfo { my_peer_id: 3585255059, dst_peer_id: 3245407997, tunnel_info: Some(TunnelInfo { tunnel_type: "udp", local_addr: Some(Url { url: "udp://172.23.24.122:47334" }), remote_addr: Some(Url { url: "udp://net.rao.jx.cn:41410" }), resolved_remote_addr: Some(Url { url: "udp://47.83.163.84:41410" }) }) }
+Dec 11 10:52:00 cloudyun1 easytier-core[573]: 2026-12-11T02:52:00.588Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] peer connection removed conn_info=PeerConnInfo { my_peer_id: 3585255059, dst_peer_id: 3245407997, tunnel_info: Some(TunnelInfo { tunnel_type: "udp", local_addr: Some(Url { url: "udp://172.23.24.122:47334" }), remote_addr: Some(Url { url: "udp://net.rao.jx.cn:41410" }), resolved_remote_addr: Some(Url { url: "udp://47.83.163.84:41410" }) }) }
+Dec 11 10:52:01 cloudyun1 easytier-core[573]: 2026-12-11T02:52:01.506Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] connecting to peer dst=udp://net.rao.jx.cn:41410
+Dec 11 10:52:01 cloudyun1 easytier-core[573]: 2026-12-11T02:52:01.579Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] new peer connection added conn_info=PeerConnInfo { my_peer_id: 3585255059, dst_peer_id: 3245407997, tunnel_info: Some(TunnelInfo { tunnel_type: "udp", local_addr: Some(Url { url: "udp://172.23.24.122:55694" }), remote_addr: Some(Url { url: "udp://net.rao.jx.cn:41410" }), resolved_remote_addr: Some(Url { url: "udp://47.83.163.84:41410" }) }) }
+Dec 11 10:52:17 cloudyun1 easytier-core[573]: 2026-12-11T02:52:17.587Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] peer connection removed conn_info=PeerConnInfo { my_peer_id: 3585255059, dst_peer_id: 3245407997, tunnel_info: Some(TunnelInfo { tunnel_type: "udp", local_addr: Some(Url { url: "udp://172.23.24.122:55694" }), remote_addr: Some(Url { url: "udp://net.rao.jx.cn:41410" }), resolved_remote_addr: Some(Url { url: "udp://47.83.163.84:41410" }) }) }
+Dec 11 10:52:18 cloudyun1 easytier-core[573]: 2026-12-11T02:52:18.507Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] connecting to peer dst=udp://net.rao.jx.cn:41410
+Dec 11 10:52:18 cloudyun1 easytier-core[573]: 2026-12-11T02:52:18.584Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] new peer connection added conn_info=PeerConnInfo { my_peer_id: 3585255059, dst_peer_id: 3245407997, tunnel_info: Some(TunnelInfo { tunnel_type: "udp", local_addr: Some(Url { url: "udp://172.23.24.122:36593" }), remote_addr: Some(Url { url: "udp://net.rao.jx.cn:41410" }), resolved_remote_addr: Some(Url { url: "udp://47.83.163.84:41410" }) }) }
+Dec 11 10:52:34 cloudyun1 easytier-core[573]: 2026-12-11T02:52:34.591Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] peer connection removed conn_info=PeerConnInfo { my_peer_id: 3585255059, dst_peer_id: 3245407997, tunnel_info: Some(TunnelInfo { tunnel_type: "udp", local_addr: Some(Url { url: "udp://172.23.24.122:36593" }), remote_addr: Some(Url { url: "udp://net.rao.jx.cn:41410" }), resolved_remote_addr: Some(Url { url: "udp://47.83.163.84:41410" }) }) }
+Dec 11 10:52:35 cloudyun1 easytier-core[573]: 2026-12-11T02:52:35.507Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] connecting to peer dst=udp://net.rao.jx.cn:41410
+Dec 11 10:52:35 cloudyun1 easytier-core[573]: 2026-12-11T02:52:35.581Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] new peer connection added conn_info=PeerConnInfo { my_peer_id: 3585255059, dst_peer_id: 3245407997, tunnel_info: Some(TunnelInfo { tunnel_type: "udp", local_addr: Some(Url { url: "udp://172.23.24.122:52141" }), remote_addr: Some(Url { url: "udp://net.rao.jx.cn:41410" }), resolved_remote_addr: Some(Url { url: "udp://47.83.163.84:41410" }) }) }
+Dec 11 10:52:47 cloudyun1 easytier-core[573]: 2026-12-11T02:52:47.588Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] peer connection removed conn_info=PeerConnInfo { my_peer_id: 3585255059, dst_peer_id: 3245407997, tunnel_info: Some(TunnelInfo { tunnel_type: "udp", local_addr: Some(Url { url: "udp://172.23.24.122:52141" }), remote_addr: Some(Url { url: "udp://net.rao.jx.cn:41410" }), resolved_remote_addr: Some(Url { url: "udp://47.83.163.84:41410" }) }) }
+Dec 11 10:52:48 cloudyun1 easytier-core[573]: 2026-12-11T02:52:48.510Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] connecting to peer dst=udp://net.rao.jx.cn:41410
+Dec 11 10:52:48 cloudyun1 easytier-core[573]: 2026-12-11T02:52:48.583Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] new peer connection added conn_info=PeerConnInfo { my_peer_id: 3585255059, dst_peer_id: 3245407997, tunnel_info: Some(TunnelInfo { tunnel_type: "udp", local_addr: Some(Url { url: "udp://172.23.24.122:48461" }), remote_addr: Some(Url { url: "udp://net.rao.jx.cn:41410" }), resolved_remote_addr: Some(Url { url: "udp://47.83.163.84:41410" }) }) }
+Dec 11 10:53:00 cloudyun1 easytier-core[573]: 2026-12-11T02:53:00.589Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] peer connection removed conn_info=PeerConnInfo { my_peer_id: 3585255059, dst_peer_id: 3245407997, tunnel_info: Some(TunnelInfo { tunnel_type: "udp", local_addr: Some(Url { url: "udp://172.23.24.122:48461" }), remote_addr: Some(Url { url: "udp://net.rao.jx.cn:41410" }), resolved_remote_addr: Some(Url { url: "udp://47.83.163.84:41410" }) }) }
+Dec 11 10:53:01 cloudyun1 easytier-core[573]: 2026-12-11T02:53:01.512Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] connecting to peer dst=udp://net.rao.jx.cn:41410
+Dec 11 10:53:01 cloudyun1 easytier-core[573]: 2026-12-11T02:53:01.587Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] new peer connection added conn_info=PeerConnInfo { my_peer_id: 3585255059, dst_peer_id: 3245407997, tunnel_info: Some(TunnelInfo { tunnel_type: "udp", local_addr: Some(Url { url: "udp://172.23.24.122:40454" }), remote_addr: Some(Url { url: "udp://net.rao.jx.cn:41410" }), resolved_remote_addr: Some(Url { url: "udp://47.83.163.84:41410" }) }) }
+Dec 11 10:53:17 cloudyun1 easytier-core[573]: 2026-12-11T02:53:17.593Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] peer connection removed conn_info=PeerConnInfo { my_peer_id: 3585255059, dst_peer_id: 3245407997, tunnel_info: Some(TunnelInfo { tunnel_type: "udp", local_addr: Some(Url { url: "udp://172.23.24.122:40454" }), remote_addr: Some(Url { url: "udp://net.rao.jx.cn:41410" }), resolved_remote_addr: Some(Url { url: "udp://47.83.163.84:41410" }) }) }
+Dec 11 10:53:18 cloudyun1 easytier-core[573]: 2026-12-11T02:53:18.505Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] connecting to peer dst=udp://net.rao.jx.cn:41410
+Dec 11 10:53:18 cloudyun1 easytier-core[573]: 2026-12-11T02:53:18.574Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] new peer connection added conn_info=PeerConnInfo { my_peer_id: 3585255059, dst_peer_id: 3245407997, tunnel_info: Some(TunnelInfo { tunnel_type: "udp", local_addr: Some(Url { url: "udp://172.23.24.122:38314" }), remote_addr: Some(Url { url: "udp://net.rao.jx.cn:41410" }), resolved_remote_addr: Some(Url { url: "udp://47.83.163.84:41410" }) }) }
+Dec 11 10:53:30 cloudyun1 easytier-core[573]: 2026-12-11T02:53:30.582Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] peer connection removed conn_info=PeerConnInfo { my_peer_id: 3585255059, dst_peer_id: 3245407997, tunnel_info: Some(TunnelInfo { tunnel_type: "udp", local_addr: Some(Url { url: "udp://172.23.24.122:38314" }), remote_addr: Some(Url { url: "udp://net.rao.jx.cn:41410" }), resolved_remote_addr: Some(Url { url: "udp://47.83.163.84:41410" }) }) }
+Dec 11 10:53:31 cloudyun1 easytier-core[573]: 2026-12-11T02:53:31.509Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] connecting to peer dst=udp://net.rao.jx.cn:41410
+Dec 11 10:53:31 cloudyun1 easytier-core[573]: 2026-12-11T02:53:31.590Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] new peer connection added conn_info=PeerConnInfo { my_peer_id: 3585255059, dst_peer_id: 3245407997, tunnel_info: Some(TunnelInfo { tunnel_type: "udp", local_addr: Some(Url { url: "udp://172.23.24.122:57632" }), remote_addr: Some(Url { url: "udp://net.rao.jx.cn:41410" }), resolved_remote_addr: Some(Url { url: "udp://47.83.163.84:41410" }) }) }
+Dec 11 10:53:47 cloudyun1 easytier-core[573]: 2026-12-11T02:53:47.597Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] peer connection removed conn_info=PeerConnInfo { my_peer_id: 3585255059, dst_peer_id: 3245407997, tunnel_info: Some(TunnelInfo { tunnel_type: "udp", local_addr: Some(Url { url: "udp://172.23.24.122:57632" }), remote_addr: Some(Url { url: "udp://net.rao.jx.cn:41410" }), resolved_remote_addr: Some(Url { url: "udp://47.83.163.84:41410" }) }) }
+Dec 11 10:53:48 cloudyun1 easytier-core[573]: 2026-12-11T02:53:48.509Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] connecting to peer dst=udp://net.rao.jx.cn:41410
+Dec 11 10:53:48 cloudyun1 easytier-core[573]: 2026-12-11T02:53:48.580Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] new peer connection added conn_info=PeerConnInfo { my_peer_id: 3585255059, dst_peer_id: 3245407997, tunnel_info: Some(TunnelInfo { tunnel_type: "udp", local_addr: Some(Url { url: "udp://172.23.24.122:54591" }), remote_addr: Some(Url { url: "udp://net.rao.jx.cn:41410" }), resolved_remote_addr: Some(Url { url: "udp://47.83.163.84:41410" }) }) }
+Dec 11 10:54:04 cloudyun1 easytier-core[573]: 2026-12-11T02:54:04.587Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] peer connection removed conn_info=PeerConnInfo { my_peer_id: 3585255059, dst_peer_id: 3245407997, tunnel_info: Some(TunnelInfo { tunnel_type: "udp", local_addr: Some(Url { url: "udp://172.23.24.122:54591" }), remote_addr: Some(Url { url: "udp://net.rao.jx.cn:41410" }), resolved_remote_addr: Some(Url { url: "udp://47.83.163.84:41410" }) }) }
+Dec 11 10:54:05 cloudyun1 easytier-core[573]: 2026-12-11T02:54:05.507Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] connecting to peer dst=udp://net.rao.jx.cn:41410
+Dec 11 10:54:05 cloudyun1 easytier-core[573]: 2026-12-11T02:54:05.582Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] new peer connection added conn_info=PeerConnInfo { my_peer_id: 3585255059, dst_peer_id: 3245407997, tunnel_info: Some(TunnelInfo { tunnel_type: "udp", local_addr: Some(Url { url: "udp://172.23.24.122:51488" }), remote_addr: Some(Url { url: "udp://net.rao.jx.cn:41410" }), resolved_remote_addr: Some(Url { url: "udp://47.83.163.84:41410" }) }) }
+Dec 11 10:54:21 cloudyun1 easytier-core[573]: 2026-12-11T02:54:21.589Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] peer connection removed conn_info=PeerConnInfo { my_peer_id: 3585255059, dst_peer_id: 3245407997, tunnel_info: Some(TunnelInfo { tunnel_type: "udp", local_addr: Some(Url { url: "udp://172.23.24.122:51488" }), remote_addr: Some(Url { url: "udp://net.rao.jx.cn:41410" }), resolved_remote_addr: Some(Url { url: "udp://47.83.163.84:41410" }) }) }
+Dec 11 10:54:22 cloudyun1 easytier-core[573]: 2026-12-11T02:54:22.506Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] connecting to peer dst=udp://net.rao.jx.cn:41410
+Dec 11 10:54:22 cloudyun1 easytier-core[573]: 2026-12-11T02:54:22.577Z INFO  CORE::INSTANCE::CONNECTION: [5960c830-280c-4f66-a046-053e78e2f615] new peer connection added conn_info=PeerConnInfo { my_peer_id: 3585255059, dst_peer_id: 3245407997, tunnel_info: Some(TunnelInfo { tunnel_type: "udp", local_addr: Some(Url { url: "udp://172.23.24.122:39701" }), remote_addr: Some(Url { url: "udp://net.rao.jx.cn:41410" }), resolved_remote_addr: Some(Url { url: "udp://47.83.163.84:41410" }) }) }
+root@cloudyun1:~# 

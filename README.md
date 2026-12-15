@@ -5,14 +5,16 @@
 
 适用于 Linux 的 EasyTier 定制安装脚本，支持五种部署模式：中继、客户端、混合、端口转发、单向客户端，并提供安装、更新、卸载、仅下载安装包等命令。
 
-仓库地址：<https://github.com/hongyan-core/EasyTier-install>
+主仓库（GitHub）：<https://github.com/hongyan-core/EasyTier-install>
 
-本仓库**不包含 EasyTier 源码**，只保留安装脚本和许可证。二进制包可从 GitHub 官方源、作者自用备份源或 GH-Proxy 加速源获取，也可以先下载、再用本地包安装。
+备用镜像（自建 Gitea）：<https://git.rao.jx.cn/hongyan/EasyTier>
+
+本仓库**不包含 EasyTier 源码**，只保留安装脚本和许可证。二进制包可从 GitHub 官方源、作者自用备份源或 GH-Proxy 加速源获取，也可以先下载、再用本地包安装。GitHub 为主仓库，自建 Gitea 为镜像与备份包源。
 
 - 官方文档：<https://easytier.cn/>
 - EasyTier 官方源码：<https://github.com/EasyTier/EasyTier>
 - 官方源（Release）：<https://github.com/EasyTier/EasyTier/releases>
-- 自用源（备份包）：<https://github.com/hongyan-core/EasyTier-install/releases>
+- 自用源（备份包）：<https://git.rao.jx.cn/hongyan/EasyTier/releases>
 - GH-Proxy 加速源说明：<https://gh-proxy.com/docs/github-accelerator>
 
 ## 仓库文件
@@ -241,12 +243,12 @@ easytier-cli --rpc-portal 127.0.0.1:15888 acl stats
 | `--source` | 来源 | API | 说明 |
 | --- | --- | --- | --- |
 | `github` | 官方源 | `api.github.com/repos/EasyTier/EasyTier` | GitHub 官方仓库，版本最全 |
-| `self` | 自用源 | `api.github.com/repos/hongyan-core/EasyTier-install` | 作者备份仓库，官方源网络不通时可尝试 |
+| `self` | 自用源 | `git.rao.jx.cn/api/v1/repos/hongyan/EasyTier` | 自建 Gitea 备份仓库，官方源网络不通时可尝试 |
 | `proxy` | 加速源 | 官方 API + GH-Proxy 前缀 | 通过 GH-Proxy 访问官方仓库，下载慢时可尝试 |
 
 不传 `--source` 时交互询问；非交互环境默认官方源。
 
-> **注意**：`self` 源从本仓库的 [Releases](https://github.com/hongyan-core/EasyTier-install/releases) 下载 `easytier-linux-<架构>-*.zip`。若本仓库尚未上传 Release 资产，请改用 `github` 或 `proxy` 源，或先上传对应资产。
+> **注意**：`self` 源从自建 Gitea 的 [Releases](https://git.rao.jx.cn/hongyan/EasyTier/releases) 下载 `easytier-linux-<架构>-*.zip`。若没有对应架构或版本的资产，请改用 `github` 或 `proxy` 源。
 
 `proxy` 源仍以官方仓库为内容来源，脚本按[官方文档](https://gh-proxy.com/docs/github-accelerator)把原始 GitHub 资源地址（包括 API 与 release 资产）完整拼在代理前缀后。
 
@@ -277,6 +279,25 @@ sudo bash /tmp/easytier-install.sh install --local-file /tmp/easytier-pkg/easyti
 ```
 
 `--local-file` 也适用于 `update`（只替换二进制，配置保持不变）。本地包必须是与本机架构匹配的官方 zip。
+
+## 主备仓库同步
+
+本地仓库按主备方式配置：
+
+| 远程名 | 地址 | 角色 |
+| --- | --- | --- |
+| `origin` | `git@github.com:hongyan-core/EasyTier-install.git` | 主仓库，日常提交和发布都以它为准 |
+| `gitea` | `https://git.rao.jx.cn/hongyan/EasyTier.git` | 备用镜像，同时存放 `--source self` 使用的备份包 |
+
+日常改完代码后，先推 GitHub，再镜像到自建仓库：
+
+```bash
+git push origin main      # 主仓库
+git push gitea main       # 备用镜像
+git push gitea --tags     # 有版本标签时同步标签
+```
+
+查看当前远程：`git remote -v`。如果只在自建仓库改了内容，应先 `git fetch gitea` 并合并到 GitHub 主线后再推送，避免主备分叉。README 里的安装链接和 `install.sh` 的 `--source self` 都按这个分工：代码主仓库用 GitHub，备份包用自建 Gitea。
 
 ## 许可证
 

@@ -30,9 +30,9 @@ SET_SOURCE() {
       PROXY_PREFIX=""
       ;;
     self)
-      REPO_BASE="https://git.rao.jx.cn/hongyan/EasyTier"
-      API_BASE="https://git.rao.jx.cn/api/v1/repos/hongyan/EasyTier"
-      SOURCE_NAME="作者自用仓库源"
+      REPO_BASE="https://github.com/hongyan-core/EasyTier-install"
+      API_BASE="https://api.github.com/repos/hongyan-core/EasyTier-install"
+      SOURCE_NAME="作者自用仓库源（GitHub）"
       PROXY_PREFIX=""
       ;;
     proxy)

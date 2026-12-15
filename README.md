@@ -5,11 +5,11 @@
 
 适用于 Linux 的 EasyTier 定制安装脚本，支持五种部署模式：中继、客户端、混合、端口转发、单向客户端，并提供安装、更新、卸载、仅下载安装包等命令。
 
-主仓库（GitHub）：<https://github.com/hongyan-core/EasyTier-install>
+主仓库（自建 Gitea）：<https://git.rao.jx.cn/hongyan/EasyTier>
 
-备用镜像（自建 Gitea）：<https://git.rao.jx.cn/hongyan/EasyTier>
+自动同步镜像（GitHub）：<https://github.com/hongyan-core/EasyTier-install>
 
-本仓库**不包含 EasyTier 源码**，只保留安装脚本和许可证。二进制包可从 GitHub 官方源、作者自用备份源或 GH-Proxy 加速源获取，也可以先下载、再用本地包安装。GitHub 为主仓库，自建 Gitea 为镜像与备份包源。
+本仓库**不包含 EasyTier 源码**，只保留安装脚本和许可证。二进制包可从 GitHub 官方源、作者自用备份源或 GH-Proxy 加速源获取，也可以先下载、再用本地包安装。自建 Gitea 为主仓库，GitHub 为自动同步的镜像与展示入口，`--source self` 的备份包也放在自建 Gitea。
 
 - 官方文档：<https://easytier.cn/>
 - EasyTier 官方源码：<https://github.com/EasyTier/EasyTier>
@@ -39,22 +39,29 @@
 一键安装（需要 root）：
 
 ```bash
+curl -fsSL "https://git.rao.jx.cn/hongyan/EasyTier/raw/branch/main/install.sh" -o /tmp/easytier-install.sh
+sudo bash /tmp/easytier-install.sh install
+```
+
+也可以从 GitHub 镜像下载（内容由 Gitea 自动同步）：
+
+```bash
 curl -fsSL "https://raw.githubusercontent.com/hongyan-core/EasyTier-install/main/install.sh" -o /tmp/easytier-install.sh
 sudo bash /tmp/easytier-install.sh install
 ```
 
-如果网络访问 GitHub 不稳定，可通过 GH-Proxy 下载同一个脚本：
+如果访问 GitHub 不稳定，可通过 GH-Proxy 下载镜像脚本：
 
 ```bash
 curl -fsSL "https://gh-proxy.org/https://raw.githubusercontent.com/hongyan-core/EasyTier-install/main/install.sh" -o /tmp/easytier-install.sh
 sudo bash /tmp/easytier-install.sh install
 ```
 
-也可以直接克隆仓库后运行：
+也可以直接克隆主仓库后运行：
 
 ```bash
-git clone https://github.com/hongyan-core/EasyTier-install.git
-cd EasyTier-install
+git clone https://git.rao.jx.cn/hongyan/EasyTier.git
+cd EasyTier
 sudo bash install.sh install
 ```
 
@@ -286,34 +293,25 @@ sudo bash /tmp/easytier-install.sh install --local-file /tmp/easytier-pkg/easyti
 
 | 远程名 | 地址 | 角色 |
 | --- | --- | --- |
-| `origin` | `git@github.com:hongyan-core/EasyTier-install.git` | 主仓库，日常提交和发布都以它为准 |
-| `gitea` | `https://git.rao.jx.cn/hongyan/EasyTier.git` | 备用镜像，同时存放 `--source self` 使用的备份包 |
+| `origin` | `https://git.rao.jx.cn/hongyan/EasyTier.git` | 主仓库，日常提交、发布和备份包都以它为准 |
+| `github` | `https://github.com/hongyan-core/EasyTier-install.git` | 自动同步镜像，用于展示和备用下载 |
 
-日常改完代码后，先推 GitHub，再镜像到自建仓库：
+日常改完代码后，只推送主仓库：
 
 ```bash
-git push origin main      # 主仓库
-git push gitea main       # 备用镜像
-git push gitea --tags     # 有版本标签时同步标签
+git push origin main      # 主仓库 Gitea
+git push origin --tags    # 有版本标签时推送标签
 ```
 
-查看当前远程：`git remote -v`。如果只在自建仓库改了内容，应先 `git fetch gitea` 并合并到 GitHub 主线后再推送，避免主备分叉。README 里的安装链接和 `install.sh` 的 `--source self` 都按这个分工：代码主仓库用 GitHub，备份包用自建 Gitea。
+GitHub 镜像由 GitHub Actions 自动同步，不需要手动推送。查看当前远程：`git remote -v`。请不要直接在 GitHub 镜像上改代码；如果 GitHub 出现 Gitea 没有的提交，同步任务会失败以避免覆盖，需要先手动处理分叉。README 里的安装链接和 `install.sh` 的 `--source self` 都以自建 Gitea 为主。
 
-### 自动镜像到 Gitea
+### 自动同步到 GitHub
 
-仓库已配置 GitHub Actions：每次向 `main` 推送后，`.github/workflows/sync-to-gitea.yml` 会自动把 GitHub 的 `main` 和标签推送到自建 Gitea，也可以在 Actions 页面手动运行 `Sync to Gitea`。同步前会检查 Gitea 是否包含 GitHub 没有的提交；若有分叉会直接失败，避免覆盖。该任务只推送分支和标签，**不会删除** Gitea 上已有的标签和 Release 资产。
+仓库配置了 `.github/workflows/sync-from-gitea.yml`，由 GitHub Actions 每 5 分钟从自建 Gitea 拉取 `main` 和标签并推送到 GitHub 镜像，也可以在 GitHub 的 Actions 页面手动运行 `Sync from Gitea`。自建 Gitea 仓库是公开的，拉取不需要令牌；推送到 GitHub 使用 Actions 自带的 `GITHUB_TOKEN`，因此**无需额外配置任何 Secret**。
 
-首次使用需要在两个平台配置一次性凭据：
+同步前会检查 GitHub 是否包含 Gitea 没有的提交；若有分叉会直接失败，避免覆盖。任务只同步 `main` 和标签，**不会删除** GitHub 上已有的标签和 Release 资产。
 
-1. 在自建 Gitea 生成一个具有仓库写权限的个人访问令牌（Settings → Applications / Access Tokens）。
-2. 在 GitHub 仓库 `Settings → Secrets and variables → Actions` 添加两个 Repository secrets：
-
-   | Secret | 值 |
-   | --- | --- |
-   | `GITEA_USERNAME` | Gitea 用户名，例如 `hongyan` |
-   | `GITEA_TOKEN` | 上一步生成的令牌 |
-
-未配置令牌时，任务只会给出警告并跳过，不会让推送失败。配置完成后，下一次 `git push origin main` 就会自动镜像；也可在 Actions 页面手动触发一次立即同步。
+若想让推送后立刻同步而不是等最多 5 分钟，可在自建 Gitea 的仓库 Webhook 设置里添加一个指向 GitHub `repository_dispatch` 的 Webhook，并配置一个具有仓库写权限的 GitHub 令牌；此后每次 push 都会立即触发同步。未配置 Webhook 时，定时同步和手动触发仍然可用。
 
 ## 许可证
 

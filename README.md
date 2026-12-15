@@ -41,6 +41,13 @@ curl -fsSL "https://raw.githubusercontent.com/hongyan-core/EasyTier-install/main
 sudo bash /tmp/easytier-install.sh install
 ```
 
+如果网络访问 GitHub 不稳定，可通过 GH-Proxy 下载同一个脚本：
+
+```bash
+curl -fsSL "https://gh-proxy.org/https://raw.githubusercontent.com/hongyan-core/EasyTier-install/main/install.sh" -o /tmp/easytier-install.sh
+sudo bash /tmp/easytier-install.sh install
+```
+
 也可以直接克隆仓库后运行：
 
 ```bash

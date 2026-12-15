@@ -1,0 +1,46 @@
+name: Sync to Gitea
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-to-gitea
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout GitHub repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Sync main and tags to Gitea
+        env:
+          GITEA_USERNAME: ${{ secrets.GITEA_USERNAME }}
+          GITEA_TOKEN: ${{ secrets.GITEA_TOKEN }}
+        run: |
+          set -e
+          if [ -z "$GITEA_USERNAME" ] || [ -z "$GITEA_TOKEN" ]; then
+            echo "::warning::未配置 GITEA_USERNAME / GITEA_TOKEN，跳过自动同步。配置后可在 Actions 页面手动运行 Sync to Gitea。"
+            exit 0
+          fi
+
+          git remote add gitea "https://${GITEA_USERNAME}:${GITEA_TOKEN}@git.rao.jx.cn/hongyan/EasyTier.git"
+          git fetch gitea main
+
+          if ! git merge-base --is-ancestor FETCH_HEAD HEAD; then
+            echo "::error::Gitea main 有 GitHub main 不存在的提交。为避免覆盖，请先手动处理分叉后再同步。"
+            exit 1
+          fi
+
+          git push gitea HEAD:refs/heads/main
+          git push gitea --tags
+          echo "已同步 main 和标签到 Gitea"

@@ -299,6 +299,22 @@ git push gitea --tags     # 有版本标签时同步标签
 
 查看当前远程：`git remote -v`。如果只在自建仓库改了内容，应先 `git fetch gitea` 并合并到 GitHub 主线后再推送，避免主备分叉。README 里的安装链接和 `install.sh` 的 `--source self` 都按这个分工：代码主仓库用 GitHub，备份包用自建 Gitea。
 
+### 自动镜像到 Gitea
+
+仓库已配置 GitHub Actions：每次向 `main` 推送后，`.github/workflows/sync-to-gitea.yml` 会自动把 GitHub 的 `main` 和标签推送到自建 Gitea，也可以在 Actions 页面手动运行 `Sync to Gitea`。同步前会检查 Gitea 是否包含 GitHub 没有的提交；若有分叉会直接失败，避免覆盖。该任务只推送分支和标签，**不会删除** Gitea 上已有的标签和 Release 资产。
+
+首次使用需要在两个平台配置一次性凭据：
+
+1. 在自建 Gitea 生成一个具有仓库写权限的个人访问令牌（Settings → Applications / Access Tokens）。
+2. 在 GitHub 仓库 `Settings → Secrets and variables → Actions` 添加两个 Repository secrets：
+
+   | Secret | 值 |
+   | --- | --- |
+   | `GITEA_USERNAME` | Gitea 用户名，例如 `hongyan` |
+   | `GITEA_TOKEN` | 上一步生成的令牌 |
+
+未配置令牌时，任务只会给出警告并跳过，不会让推送失败。配置完成后，下一次 `git push origin main` 就会自动镜像；也可在 Actions 页面手动触发一次立即同步。
+
 ## 许可证
 
 本项目采用 [GNU AGPL v3](LICENSE) 许可证。EasyTier 源码版权归官方项目所有，本仓库仅提供定制安装脚本。

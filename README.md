@@ -287,32 +287,6 @@ sudo bash /tmp/easytier-install.sh install --local-file /tmp/easytier-pkg/easyti
 
 `--local-file` 也适用于 `update`（只替换二进制，配置保持不变）。本地包必须是与本机架构匹配的官方 zip。
 
-## 主备仓库同步
-
-本地仓库按主备方式配置：
-
-| 远程名 | 地址 | 角色 |
-| --- | --- | --- |
-| `origin` | `https://git.rao.jx.cn/hongyan/EasyTier.git` | 主仓库，日常提交、发布和备份包都以它为准 |
-| `github` | `https://github.com/hongyan-core/EasyTier-install.git` | 自动同步镜像，用于展示和备用下载 |
-
-日常改完代码后，只推送主仓库：
-
-```bash
-git push origin main      # 主仓库 Gitea
-git push origin --tags    # 有版本标签时推送标签
-```
-
-GitHub 镜像由 GitHub Actions 自动同步，不需要手动推送。查看当前远程：`git remote -v`。请不要直接在 GitHub 镜像上改代码；如果 GitHub 出现 Gitea 没有的提交，同步任务会失败以避免覆盖，需要先手动处理分叉。README 里的安装链接和 `install.sh` 的 `--source self` 都以自建 Gitea 为主。
-
-### 自动同步到 GitHub
-
-仓库配置了 `.github/workflows/sync-from-gitea.yml`，由 GitHub Actions 每 5 分钟从自建 Gitea 拉取 `main` 和标签并推送到 GitHub 镜像，也可以在 GitHub 的 Actions 页面手动运行 `Sync from Gitea`。自建 Gitea 仓库是公开的，拉取不需要令牌；推送到 GitHub 使用 Actions 自带的 `GITHUB_TOKEN`，因此**无需额外配置任何 Secret**。
-
-同步前会检查 GitHub 是否包含 Gitea 没有的提交；若有分叉会直接失败，避免覆盖。任务只同步 `main` 和标签，**不会删除** GitHub 上已有的标签和 Release 资产。
-
-若想让推送后立刻同步而不是等最多 5 分钟，可在自建 Gitea 的仓库 Webhook 设置里添加一个指向 GitHub `repository_dispatch` 的 Webhook，并配置一个具有仓库写权限的 GitHub 令牌；此后每次 push 都会立即触发同步。未配置 Webhook 时，定时同步和手动触发仍然可用。
-
 ## 许可证
 
 本项目采用 [GNU AGPL v3](LICENSE) 许可证。EasyTier 源码版权归官方项目所有，本仓库仅提供定制安装脚本。

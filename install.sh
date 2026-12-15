@@ -30,9 +30,9 @@ SET_SOURCE() {
       PROXY_PREFIX=""
       ;;
     self)
-      REPO_BASE="https://git.rao.jx.cn/hongyan/EasyTier"
-      API_BASE="https://git.rao.jx.cn/api/v1/repos/hongyan/EasyTier"
-      SOURCE_NAME="作者自用仓库源"
+      REPO_BASE="https://github.com/hongyandev-cpu/EasyTier-install"
+      API_BASE="https://api.github.com/repos/hongyandev-cpu/EasyTier-install"
+      SOURCE_NAME="作者自用仓库源（GitHub）"
       PROXY_PREFIX=""
       ;;
     proxy)
@@ -584,9 +584,6 @@ network_secret = "$NETWORK_SECRET"
 [[peer]]
 uri = "tcp://${RELAY_HOST}:${RELAY_PORT}"
 
-[[peer]]
-uri = "udp://${RELAY_HOST}:${RELAY_PORT}"
-
 [flags]
 no_tun = true
 relay_network_whitelist = "$NETWORK_NAME"
@@ -610,9 +607,6 @@ network_secret = "$NETWORK_SECRET"
 [[peer]]
 uri = "tcp://${RELAY_HOST}:${RELAY_PORT}"
 
-[[peer]]
-uri = "udp://${RELAY_HOST}:${RELAY_PORT}"
-
 [flags]
 no_tun = true
 EOF
@@ -626,7 +620,7 @@ machine_id = "$MACHINE_ID"
 $IP_LINES
 listeners = []
 exit_nodes = []
-rpc_portal = ""
+rpc_portal = "127.0.0.1:15888"
 
 [network_identity]
 network_name = "$NETWORK_NAME"
@@ -635,10 +629,13 @@ network_secret = "$NETWORK_SECRET"
 [[peer]]
 uri = "tcp://${RELAY_HOST}:${RELAY_PORT}"
 
-[[peer]]
-uri = "udp://${RELAY_HOST}:${RELAY_PORT}"
-
 [flags]
+no_tun = false
+enable_encryption = true
+enable_ipv6 = true
+default_protocol = "tcp"
+mtu = 1380
+latency_first = false
 disable_p2p = false
 dev_name = "$DEV_NAME"
 EOF
@@ -655,7 +652,7 @@ listeners = [
     "udp://0.0.0.0:${RELAY_PORT}",
 ]
 exit_nodes = []
-rpc_portal = ""
+rpc_portal = "127.0.0.1:15888"
 
 [network_identity]
 network_name = "$NETWORK_NAME"
@@ -664,11 +661,13 @@ network_secret = "$NETWORK_SECRET"
 [[peer]]
 uri = "tcp://${RELAY_HOST}:${RELAY_PORT}"
 
-[[peer]]
-uri = "udp://${RELAY_HOST}:${RELAY_PORT}"
-
 [flags]
 no_tun = false
+enable_encryption = true
+enable_ipv6 = true
+default_protocol = "tcp"
+mtu = 1380
+latency_first = false
 relay_network_whitelist = "$NETWORK_NAME"
 disable_p2p = false
 dev_name = "$DEV_NAME"

@@ -1,22 +1,57 @@
-# EasyTier 安装脚本（本地定制仓库）
+# EasyTier 安装脚本
 
-本仓库只保留定制安装脚本和许可证，**不包含 EasyTier 源码**。安装时可选从 GitHub 官方源、作者自用备份源或 GH-Proxy 加速源获取二进制包，也可以先下载安装包、再用本地包安装。
+[![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-blue.svg)](LICENSE)
+[![Platform: Linux](https://img.shields.io/badge/Platform-Linux-green.svg)](#安装)
 
-源码、文档和问题反馈请访问官方代码仓库：<https://github.com/EasyTier/EasyTier>
+适用于 Linux 的 EasyTier 定制安装脚本，支持五种部署模式：中继、客户端、混合、端口转发、单向客户端，并提供安装、更新、卸载、仅下载安装包等命令。
+
+仓库地址：<https://github.com/hongyandev-cpu/EasyTier-install>
+
+本仓库**不包含 EasyTier 源码**，只保留安装脚本和许可证。二进制包可从 GitHub 官方源、作者自用备份源或 GH-Proxy 加速源获取，也可以先下载、再用本地包安装。
 
 - 官方文档：<https://easytier.cn/>
-- 官方源：<https://github.com/EasyTier/EasyTier/releases>
-- 自用源（备份包）：<https://git.rao.jx.cn/hongyan/EasyTier/releases>
-- GH-Proxy 加速源使用说明：<https://gh-proxy.com/docs/github-accelerator>
+- EasyTier 官方源码：<https://github.com/EasyTier/EasyTier>
+- 官方源（Release）：<https://github.com/EasyTier/EasyTier/releases>
+- 自用源（备份包）：<https://github.com/hongyandev-cpu/EasyTier-install/releases>
+- GH-Proxy 加速源说明：<https://gh-proxy.com/docs/github-accelerator>
 
-## 本仓库内容
+## 仓库文件
 
 | 文件 | 说明 |
 | --- | --- |
-| `install.sh` | Linux 安装 / 更新 / 卸载，支持五种模式 |
-| `LICENSE` | 许可证，见文件原文 |
+| `install.sh` | Linux 安装 / 更新 / 卸载 / 下载，支持五种模式 |
+| `README.md` | 本说明文档 |
+| `LICENSE` | 许可证（GNU AGPL v3） |
 
-## 五种安装模式
+## 功能特性
+
+- 五种模式：`relay` 中继、`client` 客户端、`hybrid` 混合、`forward` 端口转发、`oneway` 单向客户端。
+- 每个模式生成独立 systemd 实例与配置，互不干扰；同一台机器只保留一个实例。
+- 专用运行用户 `easytier`，按模式最小化 capability：客户端 / 混合需要 `CAP_NET_ADMIN`，端口转发 / 单向客户端只需 `CAP_NET_BIND_SERVICE`。
+- `[[peer]]` 默认只用 TCP 连接中继，避免对称 NAT 下 UDP 映射快速超时导致节点反复掉线；节点间 P2P 打洞不受影响。
+- 支持三种下载源、指定版本、GitHub token，以及先下载安装包后用 `--local-file` 离线安装。
+- 一键卸载：停止所有 `easytier@*` 实例，清理服务、软链、udev 规则和安装目录。
+
+## 快速开始
+
+一键安装（需要 root）：
+
+```bash
+curl -fsSL "https://raw.githubusercontent.com/hongyandev-cpu/EasyTier-install/main/install.sh" -o /tmp/easytier-install.sh
+sudo bash /tmp/easytier-install.sh install
+```
+
+也可以直接克隆仓库后运行：
+
+```bash
+git clone https://github.com/hongyandev-cpu/EasyTier-install.git
+cd EasyTier-install
+sudo bash install.sh install
+```
+
+安装时会按模式引导填写网络名、端口、密钥、中继地址等信息，业务参数没有预设默认值。
+
+## 安装模式
 
 | 模式 | 说明 | 建 TUN | 监听端口 | 配置 / 服务 |
 | --- | --- | --- | --- | --- |
@@ -26,38 +61,30 @@
 | `forward` 中继+端口转发 | no_tun 加入虚拟网络，低端口监听并转发到虚拟 IP | 否 | 是 | `forward.conf` / `easytier@forward` |
 | `oneway` 单向客户端 | no_tun 加入虚拟网络，不监听端口，可被虚拟网访问，靠 `port_forward` 主动访问别人 | 否 | 否 | `oneway.conf` / `easytier@oneway` |
 
-一键卸载使用独立命令 `./install.sh uninstall`，**不经过安装流程、不询问网络名等安装参数**：停止所有 `easytier@*` 实例，清理服务文件、软链、udev 规则和安装目录。卸载时会询问是否同时删除 `easytier` 系统用户，默认保留；非交互环境可用 `--remove-user` 删除、`--keep-user` 保留。
-
-脚本安装时按模式最小化询问，**业务参数没有预设默认值**：
+说明：
 
 - 所有模式：选择模式、输入网络名、端口；设备名称可选填，直接回车用本机名称。
-- 客户端 / 混合 / 端口转发 / 单向客户端：再输入网络密钥、中继节点地址，并选择 DHCP 或静态 IP（选静态 IP 时再填虚拟 IP）。no_tun 节点自身也需要虚拟 IP，否则无法稳定学习到转发目标的路由。
-- 端口转发和单向客户端的具体 `[[port_forward]]` 规则不在安装时录入，安装完成时会打印配置模板，按需追加到 `forward.conf` / `oneway.conf` 后重启服务。单向客户端默认不监听端口，只能被虚拟网访问；要主动访问别人必须配置 `[[port_forward]]`。
-- 如果 `forward` 节点就部署在中继服务器本机，必须删除 `forward.conf` 中的两段 `[[peer]]`（或改成另一台中继的地址），否则会连接自己并报 `peer id conflict, are you connecting to yourself?`。
+- 客户端 / 混合 / 端口转发 / 单向客户端：再输入网络密钥、中继节点地址，并选择 DHCP 或静态 IP（静态 IP 需再填虚拟 IP）。no_tun 节点自身也需要虚拟 IP，否则无法稳定学习到转发目标的路由。
+- 端口转发和单向客户端的具体 `[[port_forward]]` 规则不在安装时录入，安装完成后会打印配置模板，按需追加到 `forward.conf` / `oneway.conf` 并重启服务。单向客户端默认不监听端口，要主动访问别人必须配置 `[[port_forward]]`。
+- 如果 `forward` 节点部署在中继服务器本机，必须删除 `forward.conf` 中的 `[[peer]]`（或改成另一台中继的地址），否则会报 `peer id conflict, are you connecting to yourself?`。
+- 实例名、machine_id、TUN 设备名由脚本按模式自动生成。设备名称（hostname）可自定义，同一网络内建议不要重名。
 
-实例名、machine_id、TUN 设备名由脚本按模式自动生成。设备名称（hostname）在交互安装时可自定义：直接回车使用本机系统名称，也可以输入自己的名字；自动化安装用 `--hostname` 指定。同一网络内建议不要重名。
-
-需要自动化时可用 `--mode`、`--hostname`、`--network-name`、`--version`、`--source`、`--local-file`、`--ipv4`、`--dhcp` 等参数，详见：
+自动化参数：`--mode`、`--hostname`、`--network-name`、`--network-secret`、`--relay-host`、`--relay-port`、`--version`、`--source`、`--local-file`、`--ipv4`、`--dhcp` 等，完整用法见：
 
 ```bash
 bash install.sh help
 ```
 
-## 安装
+## 命令
 
 ```bash
-curl -fsSL "https://github.com/hongyandev-cpu/EasyTier-install/blob/main/install.sh" -o /tmp/easytier-install.sh
-sudo bash /tmp/easytier-install.sh install
+sudo bash /tmp/easytier-install.sh install    # 安装
+sudo bash /tmp/easytier-install.sh update     # 从所选下载源更新，配置保持不变
+sudo bash /tmp/easytier-install.sh download   # 只下载安装包
+sudo bash /tmp/easytier-install.sh uninstall  # 一键卸载
 ```
 
-其他命令：
-
-```bash
-sudo bash /tmp/easytier-install.sh update      # 从所选下载源更新，配置保持不变
-sudo bash /tmp/easytier-install.sh uninstall   # 卸载
-```
-
-安装时如果不传 `--source`，会交互式询问下载源（官方源 / 自用源 / 加速源）；非交互环境默认官方源。
+一键卸载是独立命令，**不经过安装流程、不询问网络名等参数**：停止所有 `easytier@*` 实例，清理服务文件、软链、udev 规则和安装目录。卸载时会询问是否同时删除 `easytier` 系统用户，默认保留；非交互环境可用 `--remove-user` 删除、`--keep-user` 保留。
 
 脚本需要 root 运行，依赖 `curl` 与 `unzip`。默认安装目录 `/opt/easytier`，配置在 `/opt/easytier/config/`，服务实例名取决于所选模式。
 
@@ -66,11 +93,11 @@ systemctl status easytier@default     # 或 easytier@client / easytier@hybrid / 
 journalctl -u easytier@client -n 50 --no-pager
 ```
 
-脚本会创建专用用户 `easytier`，二进制归 `root:root`，只把配置与日志目录交给运行用户；客户端/混合模式加 `CAP_NET_ADMIN` 并放行 tun 设备；端口转发模式是 `no_tun`，只需 `CAP_NET_BIND_SERVICE`，使专用用户能监听 1024 以下端口，通过用户态协议栈把流量送进虚拟网。systemd drop-in 与 `setcap` 都会按模式设置对应 capability。
+脚本会创建专用用户 `easytier`，二进制归 `root:root`，只把配置与日志目录交给运行用户；客户端 / 混合模式加 `CAP_NET_ADMIN` 并放行 tun 设备；端口转发模式是 `no_tun`，只需 `CAP_NET_BIND_SERVICE`，使专用用户能监听 1024 以下端口，通过用户态协议栈把流量送进虚拟网。systemd drop-in 与 `setcap` 都会按模式设置对应 capability。
 
-## 各模式的 systemd 运维命令
+## systemd 运维
 
-同一台机器脚本只保留一个实例；如需换模式，先停旧实例再重新用另一种模式安装。
+把 `SERVICE` 换成下表里的服务名即可：
 
 | 模式 | 服务名 | 配置文件 |
 | --- | --- | --- |
@@ -79,8 +106,6 @@ journalctl -u easytier@client -n 50 --no-pager
 | `hybrid` | `easytier@hybrid` | `/opt/easytier/config/hybrid.conf` |
 | `forward` | `easytier@forward` | `/opt/easytier/config/forward.conf` |
 | `oneway` | `easytier@oneway` | `/opt/easytier/config/oneway.conf` |
-
-把 `SERVICE` 换成上表里的服务名即可：
 
 ```bash
 SERVICE=easytier@client
@@ -103,7 +128,7 @@ systemctl list-units 'easytier@*' --all
 systemctl list-unit-files 'easytier@*'
 ```
 
-改完配置后必须 `systemctl restart "$SERVICE"` 才生效。卸载用 `./install.sh uninstall`，它会停掉所有 `easytier@*` 实例。
+改完配置后必须 `systemctl restart "$SERVICE"` 才生效。卸载用 `sudo bash install.sh uninstall`，它会停掉所有 `easytier@*` 实例。
 
 ## no_tun 与虚拟 IP 的访问关系
 
@@ -127,7 +152,7 @@ ip route get 192.168.199.3
 **其他机器怎么访问这台节点上的服务：**
 
 - 已加入虚拟网的机器：直接用这台节点的虚拟 IP，例如 `curl http://192.168.199.2:8080`。服务需在节点上监听（建议 `0.0.0.0:8080`）。
-- 公网或未加入虚拟网的机器：只能访问 `[[port_forward]]` 里声明并放通防火墙的端口。若要暴露节点自身的服务，把 `dst_addr` 写成该节点自己的虚拟 IP，例如：
+- 公网或未加入虚拟网的机器：只能访问 `[[port_forward]]` 里声明并放通防火墙的端口。若要暴露节点自身的服务，把 `dst_addr` 写成该节点自己的虚拟 IP：
 
 ```toml
 [[port_forward]]
@@ -142,14 +167,12 @@ proto = "tcp"
 
 EasyTier 内置 ACL，可限制虚拟网内其他节点访问本机端口。配置写在**本机**配置文件 `/opt/easytier/config/<模式>.conf` 里，本地生效，不是全网统一下发。需要 EasyTier 2.4.0+（按 IP）或 2.4.3+（按身份组）。
 
-常用字段：
-
 | 字段 | 含义 |
 | --- | --- |
 | `chain_type = 1` | 入站链（别人访问本机）；`2` 出站；`3` 转发链 |
 | `default_action = 1` | 没有规则命中时的默认动作：`1` 放行，`2` 拒绝 |
 | `action` | 规则命中后的动作：`0` 无操作，`1` 放行，`2` 拒绝 |
-| `priority` | 优先级 0-65535，数字越大越先匹配；第一条命中的规则生效，后续规则不再检查 |
+| `priority` | 优先级 0-65535，数字越大越先匹配；第一条命中的规则生效 |
 | `protocol` | `1` TCP，`2` UDP，`3` ICMP，`5` 所有协议 |
 | `ports` | 目标端口列表，如 `["22"]`；`[]` 表示所有端口 |
 | `source_ips` | 来源虚拟 IP（CIDR），如 `["10.0.0.2/32"]`；`[]` 表示所有来源 |
@@ -208,11 +231,15 @@ easytier-cli --rpc-portal 127.0.0.1:15888 acl stats
 
 安装时选择下载源（交互选择，或用 `--source` 指定）：
 
-| `--source` | 来源 | 说明 |
-| --- | --- | --- |
-| `github` | 官方源 | GitHub 官方仓库，版本最全 |
-| `self` | 自用源 | 作者备份仓库，官方源网络不通时可尝试 |
-| `proxy` | 加速源 | 通过 GH-Proxy 访问官方仓库，下载慢时可尝试 |
+| `--source` | 来源 | API | 说明 |
+| --- | --- | --- | --- |
+| `github` | 官方源 | `api.github.com/repos/EasyTier/EasyTier` | GitHub 官方仓库，版本最全 |
+| `self` | 自用源 | `api.github.com/repos/hongyandev-cpu/EasyTier-install` | 作者备份仓库，官方源网络不通时可尝试 |
+| `proxy` | 加速源 | 官方 API + GH-Proxy 前缀 | 通过 GH-Proxy 访问官方仓库，下载慢时可尝试 |
+
+不传 `--source` 时交互询问；非交互环境默认官方源。
+
+> **注意**：`self` 源从本仓库的 [Releases](https://github.com/hongyandev-cpu/EasyTier-install/releases) 下载 `easytier-linux-<架构>-*.zip`。若本仓库尚未上传 Release 资产，请改用 `github` 或 `proxy` 源，或先上传对应资产。
 
 `proxy` 源仍以官方仓库为内容来源，脚本按[官方文档](https://gh-proxy.com/docs/github-accelerator)把原始 GitHub 资源地址（包括 API 与 release 资产）完整拼在代理前缀后。
 
@@ -222,7 +249,7 @@ sudo bash /tmp/easytier-install.sh install --source proxy
 sudo bash /tmp/easytier-install.sh update --source github
 ```
 
-不传 `--version` 时取所选源 API 返回的最新 release；固定版本（例如中继与客户端版本一致）用 `--version`：
+不传 `--version` 时取所选源 API 返回的最新 release；固定版本用 `--version`：
 
 ```bash
 sudo bash /tmp/easytier-install.sh install --version v2.6.4
@@ -246,4 +273,4 @@ sudo bash /tmp/easytier-install.sh install --local-file /tmp/easytier-pkg/easyti
 
 ## 许可证
 
-见仓库 [LICENSE](LICENSE) 文件。EasyTier 源码版权归官方项目所有，本仓库仅提供定制安装脚本。
+本项目采用 [GNU AGPL v3](LICENSE) 许可证。EasyTier 源码版权归官方项目所有，本仓库仅提供定制安装脚本。
